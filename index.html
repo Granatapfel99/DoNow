@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500;600;700&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script>
 <style>
 :root{
   --bg:#100f0d; --card:#1d1b17; --card-hi:#26241f;
@@ -53,7 +53,11 @@
 ::-webkit-scrollbar-track{background:transparent;}
 ::-webkit-scrollbar-thumb{background:var(--elev-hi);border-radius:99px;border:2px solid transparent;background-clip:padding-box;}
 ::-webkit-scrollbar-thumb:hover{background:var(--elev-hover);background-clip:padding-box;}
-html,body{height:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-y:none;}
+html{overflow-x:hidden;color-scheme:dark;}
+html[data-theme="light"]{color-scheme:light;}
+/* Nur html bekommt overflow-x: So scrollt das Dokument selbst (nicht der body) —
+   window.scrollTo, Scroll-Merken und iOS-Tap-auf-Statusleiste funktionieren wieder. */
+html,body{max-width:100%;overscroll-behavior-y:none;}
 body{
   background:var(--bg); color:var(--text); font-family:'Sora',sans-serif; -webkit-font-smoothing:antialiased;
   background-image:radial-gradient(circle at 15% -10%, var(--glow1), transparent 45%),
@@ -113,7 +117,7 @@ svg{width:18px;height:18px;display:block;}
 .side-nav{padding:6px 12px;display:flex;flex-direction:column;gap:3px;flex:1;}
 .side-nav button{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:10px;color:var(--muted);font-weight:500;font-size:14.5px;text-align:left;border:none;background:none;cursor:pointer;transition:.13s;position:relative;}
 .side-nav button:hover{background:var(--card);color:var(--text);}
-.side-nav button.active{background:var(--card);color:var(--text);box-shadow:inset 3px 0 0 #fff;}
+.side-nav button.active{background:var(--card);color:var(--text);box-shadow:inset 3px 0 0 var(--accent);}
 .side-nav button svg{width:19px;height:19px;flex-shrink:0;opacity:.8;}
 .side-nav button.active svg{opacity:1;}
 .side-nav .nav-badge{margin-left:auto;background:var(--p1);color:#fff;font-family:'JetBrains Mono';font-size:10px;font-weight:600;min-width:18px;height:18px;border-radius:9px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;}
@@ -157,6 +161,8 @@ svg{width:18px;height:18px;display:block;}
 .subtab svg{width:16px;height:16px;}
 .subtab:hover{color:var(--text);}
 .subtab.on{background:var(--card-hi);color:var(--text);}
+/* iPhone-Breite: alle vier Tabs passen ohne seitliches Wischen */
+@media(max-width:430px){ .subtab{padding:9px 10px;gap:6px;font-size:13px;} .subtab svg{width:15px;height:15px;} }
 
 /* Toolbar: Suche + Sortierung */
 .toolbar{display:flex;gap:10px;margin-bottom:20px;align-items:center;}
@@ -260,7 +266,8 @@ svg{width:18px;height:18px;display:block;}
 .group-h .ln{flex:1;height:1px;background:var(--line);}
 .group-h .cnt{font-family:'JetBrains Mono';font-size:11px;color:var(--faint);}
 .group-h.over .lbl{color:var(--p1);}
-.task{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 14px;margin-bottom:9px;transition:.16s;position:relative;overflow:hidden;animation:slidein .25s ease both;}
+.task{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 14px;margin-bottom:9px;transition:.16s;position:relative;overflow:hidden;}
+.task.enter{animation:slidein .25s ease both;}
 .task:hover{border-color:#3a362e;} .task.done{opacity:.45;}
 .task .pbar{position:absolute;left:0;top:0;bottom:0;width:3px;}
 .task-row{display:flex;align-items:flex-start;gap:12px;}
@@ -320,7 +327,8 @@ svg{width:18px;height:18px;display:block;}
 .progress-txt{font-family:'JetBrains Mono';font-size:12px;color:var(--muted);white-space:nowrap;}
 
 /* ── In-App-Erinnerungs-Banner ── */
-.rem-banner{background:rgba(109,180,214,.07);border:1px solid rgba(109,180,214,.25);border-radius:14px;padding:13px 14px;margin-bottom:20px;animation:slidein .25s ease both;}
+.rem-banner{background:rgba(109,180,214,.07);border:1px solid rgba(109,180,214,.25);border-radius:14px;padding:13px 14px;margin-bottom:20px;}
+.rem-banner.enter{animation:slidein .25s ease both;}
 .rem-head{display:flex;align-items:center;gap:9px;margin-bottom:10px;}
 .rem-bell{color:var(--p3);display:flex;}
 .rem-bell svg{width:16px;height:16px;}
@@ -770,7 +778,7 @@ body.dnd-active .sport-ex{user-select:none;-webkit-user-select:none;}
 
 /* ── Sheet ── */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(3px);z-index:100;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s;}
-.sheet{background:var(--card);width:100%;max-width:600px;max-height:93vh;max-height:93dvh;border-radius:22px 22px 0 0;overflow-y:auto;animation:slideup .3s cubic-bezier(.16,1,.3,1);border:1px solid var(--line);border-bottom:none;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--elev-hi) transparent;}
+.sheet{background:var(--card);width:100%;max-width:600px;max-height:93vh;max-height:93dvh;border-radius:22px 22px 0 0;overflow-y:auto;overscroll-behavior:contain;animation:slideup .3s cubic-bezier(.16,1,.3,1);border:1px solid var(--line);border-bottom:none;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--elev-hi) transparent;}
 .sheet::-webkit-scrollbar{width:7px;}
 .sheet::-webkit-scrollbar-track{background:transparent;}
 .sheet::-webkit-scrollbar-thumb{background:var(--elev-hi);border-radius:99px;border:2px solid transparent;background-clip:padding-box;}
@@ -848,17 +856,17 @@ body.dnd-active .sport-ex{user-select:none;-webkit-user-select:none;}
     border-color:var(--accent-dim); box-shadow:0 0 0 3px var(--elev);
   }
   /* Date-Picker dunkel (color-scheme) + Kalender-Icon weiß einfärben */
-  input[type="date"]{cursor:pointer; color-scheme:dark;}
+  input[type="date"]{cursor:pointer;}
   input[type="date"]::-webkit-calendar-picker-indicator{
-    filter:invert(1) brightness(.85); cursor:pointer; opacity:.55; transition:opacity .13s; border-radius:4px; padding:2px;
+    cursor:pointer; opacity:.55; transition:opacity .13s; border-radius:4px; padding:2px;
   }
   input[type="date"]:hover::-webkit-calendar-picker-indicator{opacity:.9;}
   /* Native Number-Spinner KOMPLETT verstecken — wir setzen eigene Pfeile (siehe .num-wrap) */
-  input[type="number"]{color-scheme:dark; -moz-appearance:textfield;}
+  input[type="number"]{-moz-appearance:textfield;}
   input[type="number"]::-webkit-outer-spin-button,
   input[type="number"]::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
   /* Select-Dropdowns: einheitlicher Stil + Hover */
-  select.cat-in-full, select.cat-in{cursor:pointer; transition:border-color .13s; color-scheme:dark;}
+  select.cat-in-full, select.cat-in{cursor:pointer; transition:border-color .13s;}
   select.cat-in-full:hover, select.cat-in:hover{border-color:var(--accent-dim);}
   .sheet-save:hover{filter:brightness(1.08);}
   /* Eigene Number-Stepper-Pfeile (Corporate schwarz-weiß) */
@@ -943,12 +951,17 @@ body.dnd-active .sport-ex{user-select:none;-webkit-user-select:none;}
 .wheel-colon{font-family:'JetBrains Mono';font-size:24px;color:var(--muted);padding-bottom:2px;}
 
 /* ── Toast ── */
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card-hi);border:1px solid #3a362e;color:var(--text);padding:11px 12px 11px 18px;border-radius:99px;font-size:14px;box-shadow:0 14px 38px rgba(0,0,0,.55);display:flex;align-items:center;gap:11px;z-index:200;opacity:0;transition:.25s cubic-bezier(.16,1,.3,1);pointer-events:none;max-width:90vw;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card-hi);border:1px solid var(--line);color:var(--text);padding:11px 12px 11px 18px;border-radius:99px;font-size:14px;box-shadow:0 14px 38px rgba(0,0,0,.55);display:flex;align-items:center;gap:11px;z-index:200;opacity:0;transition:.25s cubic-bezier(.16,1,.3,1);pointer-events:none;max-width:90vw;}
 .toast svg{color:var(--muted);flex-shrink:0;}
 .toast span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
 .toast-undo{background:var(--accent);color:var(--accent-on);border:none;border-radius:99px;padding:7px 15px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:filter .12s;}
 .toast-undo:hover{filter:brightness(.92);}
+@media(max-width:860px){ .toast{bottom:86px;} }
+/* „Mehr erledigte anzeigen“ + Sync-Status */
+.more-done{display:block;width:100%;background:none;border:1px dashed var(--line);color:var(--muted);border-radius:11px;padding:11px;font-size:13px;cursor:pointer;margin:2px 0 10px;transition:.13s;}
+.more-done:hover{border-color:var(--accent-dim);color:var(--text);}
+.sync-dot.wait{background:var(--p2);}
 
 @keyframes fade{from{opacity:0;}to{opacity:1;}}
 @keyframes slideup{from{transform:translateY(40px);opacity:.4;}to{transform:translateY(0);opacity:1;}}
@@ -1271,7 +1284,7 @@ function migrateAreas(legacyNoteAreas){
       pushUpsert(area, false);
     }
     // alten notearea-Datensatz entfernen
-    cloudDelete(na.id).catch(()=>{});
+    pushDelete(na.id);
     changed = true;
   });
   // 3. Notizen mit Namens-Referenz auf areaId umstellen
@@ -1348,13 +1361,20 @@ function repeatLabel(r){
   if (unit === 'week') return n === 1 ? 'wöchentlich' : `alle ${n} Wochen`;
   return '';
 }
-/* Rückt ein Datum um genau einen Turnus-Schritt vor. */
-function advanceDate(date, r){
+/* Rückt ein Datum um genau einen Turnus-Schritt vor.
+   Monatlich: anchorDay (z. B. 31) bleibt der Zieltag; in kürzeren Monaten wird auf den
+   letzten Tag begrenzt. Vorher wurde aus dem 31.01. der 03.03. und das driftete weiter. */
+function advanceDate(date, r, anchorDay){
   const d = new Date(date);
   if (typeof r === 'string'){
     if (r === 'daily')   d.setDate(d.getDate() + 1);
     else if (r === 'weekly')  d.setDate(d.getDate() + 7);
-    else if (r === 'monthly') d.setMonth(d.getMonth() + 1);
+    else if (r === 'monthly'){
+      const day = anchorDay || d.getDate();
+      d.setDate(1); d.setMonth(d.getMonth() + 1);
+      const dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      d.setDate(Math.min(day, dim));
+    }
   } else if (isCustomRepeat(r)){
     if (r.unit === 'day')  d.setDate(d.getDate() + r.n);
     else if (r.unit === 'week') d.setDate(d.getDate() + r.n * 7);
@@ -1526,7 +1546,19 @@ function timeAgo(ts){
   return d===1 ? "gestern" : `vor ${d} Tagen`;
 }
 
-function parseInput(raw){
+/* ── Schnelleingabe verstehen ──
+   JS-\b kennt keine Umlaute („übermorgen“ wurde deshalb nie erkannt). Diese Helfer
+   bilden Wortgrenzen inkl. äöüß nach — ohne Lookbehind, damit auch ältere iOS laufen. */
+const WB_L = '(^|[^a-z0-9äöüß_])';
+const WB_R = '(?=$|[^a-z0-9äöüß_])';
+function wordRe(w){ return new RegExp(WB_L + '(' + w + ')' + WB_R, 'i'); }
+function cutMatch(text, re){ return text.replace(re, (m, pre) => pre + ' '); }
+function validHM(h, m){ return Number.isInteger(h) && Number.isInteger(m) && h >= 0 && h <= 23 && m >= 0 && m <= 59; }
+function ymdLocal(d){ d = d || new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function dayKeyNow(){ return ymdLocal(new Date()); }
+const UNIT_AFTER_NUM = /^\s*(kg|g|mg|km|m|cm|mm|l|ml|€|eur|euro|%|x|mal|stk|stück|h|std|min|sek|wdh)(?![a-zäöüß])/i;
+
+function parseInput(raw, nowArg){
   let text = raw.trim();
   let priority = 0, category = null, due = null, hasTime = false;
   const ex = text.match(/(!{1,3})(?=\s|$)/);
@@ -1534,32 +1566,84 @@ function parseInput(raw){
   if (!priority && /\bdringend\b/i.test(text)){ priority = 1; }
   else if (!priority && /\bwichtig\b/i.test(text)){ priority = 2; }
   const cat = text.match(/#([\wäöüß-]+)/i);
-  if (cat){ category = cat[1]; text = text.replace(cat[0],"").trim(); }
+  if (cat){ category = cat[1]; text = text.replace(cat[0]," ").trim(); }
+
+  // Uhrzeit: „14:30“, „14.30 uhr“, „14 uhr“ (nur gültige Zeiten)
   let hh = null, mm = 0;
-  const tColon = text.match(/\b(\d{1,2}):(\d{2})\b(\s*uhr)?/i);
+  const tColon = text.match(/\b(\d{1,2}):(\d{2})\b(\s*uhr\b)?/i);
+  const tDotUhr = text.match(/\b(\d{1,2})\.(\d{2})\s*uhr\b/i);
   const tUhr = text.match(/\b(\d{1,2})\s*uhr\b/i);
-  if (tColon){ hh = +tColon[1]; mm = +tColon[2]; text = text.replace(tColon[0],"").trim(); }
-  else if (tUhr){ hh = +tUhr[1]; text = text.replace(tUhr[0],"").trim(); }
-  const now = new Date();
+  if (tColon && validHM(+tColon[1], +tColon[2])){ hh = +tColon[1]; mm = +tColon[2]; text = text.replace(tColon[0], ' '); }
+  else if (tDotUhr && validHM(+tDotUhr[1], +tDotUhr[2])){ hh = +tDotUhr[1]; mm = +tDotUhr[2]; text = text.replace(tDotUhr[0], ' '); }
+  else if (tUhr && validHM(+tUhr[1], 0)){ hh = +tUhr[1]; text = text.replace(tUhr[0], ' '); }
+
+  const now = nowArg ? new Date(nowArg) : new Date();
+  const today = startOfDay(now);
+  const plusDays = n => { const d = new Date(today); d.setDate(d.getDate() + n); return d; };
   let dueDate = null;
-  if (/\bübermorgen\b/i.test(text)){ dueDate = startOfDay(now); dueDate.setDate(dueDate.getDate()+2); text = text.replace(/übermorgen/i,"").trim(); }
-  else if (/\bmorgen\b/i.test(text)){ dueDate = startOfDay(now); dueDate.setDate(dueDate.getDate()+1); text = text.replace(/morgen/i,"").trim(); }
-  else if (/\bheute\b/i.test(text)){ dueDate = startOfDay(now); text = text.replace(/heute/i,"").trim(); }
+  const reUeber = wordRe('übermorgen'), reMorgen = wordRe('morgen'), reHeute = wordRe('heute');
+  if (reUeber.test(text)){ dueDate = plusDays(2); text = cutMatch(text, reUeber); }
+  else if (reMorgen.test(text)){ dueDate = plusDays(1); text = cutMatch(text, reMorgen); }
+  else if (reHeute.test(text)){ dueDate = plusDays(0); text = cutMatch(text, reHeute); }
   else {
-    const inDays = text.match(/\bin\s+(\d{1,2})\s+tagen?\b/i);
-    const ddmm = text.match(/\b(\d{1,2})\.(\d{1,2})\.?(\d{2,4})?\b/);
-    let matchedDay = null;
-    for (let i=0;i<DAYS.length;i++){ if (new RegExp(`\\b${DAYS[i]}\\b`,"i").test(text)){ matchedDay = i; break; } }
-    if (inDays){ dueDate = startOfDay(now); dueDate.setDate(dueDate.getDate()+ +inDays[1]); text = text.replace(inDays[0],"").trim(); }
-    else if (ddmm){ const y = ddmm[3] ? (ddmm[3].length===2 ? 2000+ +ddmm[3] : +ddmm[3]) : now.getFullYear();
-      dueDate = startOfDay(new Date(y, +ddmm[2]-1, +ddmm[1])); text = text.replace(ddmm[0],"").trim(); }
-    else if (matchedDay !== null){ dueDate = startOfDay(now);
-      let diff = (matchedDay - now.getDay() + 7) % 7; if (diff === 0) diff = 7;
-      dueDate.setDate(dueDate.getDate()+diff); text = text.replace(new RegExp(DAYS[matchedDay],"i"),"").trim(); }
+    // „in 3 Tagen“, „in 2 Wochen“, „in einer Woche“
+    const reIn = wordRe('in\\s+(\\d{1,3}|einer|einem)\\s+(tagen?|wochen?)');
+    const mIn = text.match(reIn);
+    // „nächste Woche“ → Montag der nächsten Woche
+    const reNW = wordRe('(?:nächste|nächsten|kommende|kommenden)\\s+woche');
+    // Datum „12.3.“, „12.03.2026“, „12.3.26“ — keine Zahl mit Einheit („7.5 kg“)
+    const reDate = /(^|[^\d.])(\d{1,2})\.(\d{1,2})(?:\.(\d{4}|\d{2}))?(\.?)(?![\d])/;
+    let mDate = text.match(reDate);
+    if (mDate){
+      const rest = text.slice(mDate.index + mDate[0].length);
+      const noYearNoDot = !mDate[4] && !mDate[5];
+      if (noYearNoDot && UNIT_AFTER_NUM.test(rest)) mDate = null;
+    }
+    let matchedDay = null, reDay = null;
+    for (let i = 0; i < DAYS.length; i++){
+      const re = wordRe('(?:(?:am|nächsten|nächster|kommenden|kommender|diesen)\\s+)?' + DAYS[i]);
+      if (re.test(text)){ matchedDay = i; reDay = re; break; }
+    }
+    if (mIn){
+      const n = /^\d+$/.test(mIn[3]) ? +mIn[3] : 1;
+      dueDate = plusDays(/^woche/i.test(mIn[4]) ? n * 7 : n);
+      text = cutMatch(text, reIn);
+    } else if (mDate){
+      const d = +mDate[2], mo = +mDate[3];
+      const yGiven = !!mDate[4];
+      let y = yGiven ? (mDate[4].length === 2 ? 2000 + +mDate[4] : +mDate[4]) : today.getFullYear();
+      const make = yy => { const x = new Date(yy, mo - 1, d); return (x.getFullYear() === yy && x.getMonth() === mo - 1 && x.getDate() === d) ? x : null; };
+      let dt = (mo >= 1 && mo <= 12) ? make(y) : null;
+      if (dt && !yGiven && dt < today){ const nx = make(y + 1); if (nx) dt = nx; }   // „12.3.“ im September → nächstes Jahr
+      if (dt){
+        dueDate = dt;
+        text = text.replace(mDate[0], mDate[1] + ' ');
+      } else if (hh === null && !mDate[4] && validHM(d, mo) && mDate[3].length === 2){
+        // „um 14.30“ ist eine Uhrzeit, kein 30. Monat
+        hh = d; mm = mo;
+        text = text.replace(mDate[0], mDate[1] + ' ');
+      }
+    } else if (reNW.test(text)){
+      const d = new Date(today);
+      d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7));
+      dueDate = d; text = cutMatch(text, reNW);
+    } else if (matchedDay !== null){
+      let diff = (matchedDay - today.getDay() + 7) % 7; if (diff === 0) diff = 7;
+      dueDate = plusDays(diff); text = cutMatch(text, reDay);
+    }
   }
-  if (hh !== null){ if (!dueDate) dueDate = startOfDay(now); dueDate.setHours(hh, mm, 0, 0); hasTime = true; }
+  if (hh !== null){
+    const explicitDay = !!dueDate;
+    if (!dueDate) dueDate = new Date(today);
+    dueDate.setHours(hh, mm, 0, 0);
+    // Nur Uhrzeit, die heute schon vorbei ist → nächstes Vorkommen (morgen)
+    if (!explicitDay && dueDate < now) dueDate.setDate(dueDate.getDate() + 1);
+    hasTime = true;
+  }
   if (dueDate) due = dueDate.toISOString();
-  text = text.replace(/\s{2,}/g," ").replace(/\s+(um|am|den)$/i,"").trim();
+  text = text.replace(/\s{2,}/g," ").trim()
+             .replace(/\s+(um|am|den|bis|ab)$/i,"").replace(/^(um|am|den|bis|ab)\s+/i,"")
+             .replace(/\s+([,.;:])(?=\s|$)/g,"$1").replace(/[\s,;:–-]+$/,"").trim();
   return { text: text || raw.trim(), priority, category, due, hasTime };
 }
 
@@ -1636,65 +1720,335 @@ function score(t){
 
 function uid(){ return Date.now()+""+Math.random().toString(36).slice(2,6); }
 
-/* ═══════════════ CLOUD-SYNC (Supabase) ═══════════════
-   Eine Tabelle 'tasks': { id, user_id, data (jsonb), trashed }.
+/* ═══════════════ CLOUD-SYNC (Supabase) — offline-fest ═══════════════
+   Eine Tabelle 'tasks': { id, user_id, data (jsonb), trashed, updated_at }.
    Aktive Aufgaben: trashed=false. Papierkorb: trashed=true.
-   user_id wird serverseitig per RLS gesetzt/geprüft. */
+   user_id wird serverseitig per RLS gesetzt/geprüft.
 
-async function cloudLoadAll(){
-  const { data, error } = await sb.from('tasks').select('id,data,trashed');
-  if (error) throw error;
-  const active = [], trash = [], links = [], weights = [], notes = [], areas = [], legacyNoteAreas = [];
-  let workout = null;
-  (data||[]).forEach(row => {
-    const obj = row.data || {};
-    obj.id = row.id;
-    if (obj._kind === 'link'){ links.push(obj); return; }     // Links separat
-    if (obj._kind === 'workout'){ workout = obj; return; }     // Trainingsplan
-    if (obj._kind === 'weight'){ weights.push(obj); return; }  // Gewichtseinträge
-    if (obj._kind === 'note'){ notes.push(obj); return; }      // Notizen
-    if (obj._kind === 'area'){ areas.push(obj); return; }      // Bereiche (neu)
-    if (obj._kind === 'notearea'){ legacyNoteAreas.push(obj); return; } // alte Notiz-Bereiche (Migration)
-    if (row.trashed) trash.push(obj); else active.push(obj);
-  });
-  trash.sort((a,b) => (b.deletedAt||0) - (a.deletedAt||0));
-  links.sort((a,b) => (b.fav?1:0)-(a.fav?1:0) || (a.createdAt||0)-(b.createdAt||0));
-  weights.sort((a,b) => (a.date||0) - (b.date||0));
-  notes.sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
-  return { active, trash, links, workout, weights, notes, areas, legacyNoteAreas };
-}
-async function cloudUpsert(obj, trashed){
-  const { id, ...rest } = obj;
-  const { error } = await sb.from('tasks').upsert({ id, data: { ...rest, id }, trashed: !!trashed, updated_at: new Date().toISOString() });
-  if (error) throw error;
-}
-async function cloudDelete(id){
-  const { error } = await sb.from('tasks').delete().eq('id', id);
-  if (error) throw error;
-}
+   Prinzip „lokal zuerst“:
+   1. Jede Änderung landet SOFORT in einer Warteschlange (Outbox) im Gerätespeicher.
+      Funkloch, App-Kill, leerer Akku → nichts geht verloren.
+   2. Die Outbox wird gebündelt hochgeladen (Tippen = 1 Upload statt 1 pro Taste).
+   3. Ein Abbild aller Daten liegt in IndexedDB → die App startet sofort, ohne zu warten.
+   4. Beim Zurückkehren in die App wird der Cloud-Stand still nachgeladen
+      (Änderungen vom anderen Gerät erscheinen ohne Neustart). */
 
-/* Schreib-Warteschlange: hält UI flüssig, fängt Offline-Fälle ab */
+const SYNC_PAGE = 1000;       // Supabase liefert max. 1000 Zeilen pro Abfrage → seitenweise laden
+const FLUSH_DELAY = 700;      // kurz sammeln (Tippen), dann hochladen
+const FLUSH_MAX_WAIT = 5000;  // bei Dauertippen spätestens alle 5 s hochladen
+let CLOUD_LOADED = false;     // Cloud-Stand in dieser Sitzung schon erfolgreich geladen?
+let LAST_SYNC = 0;            // letzter Cloud-Abgleich (Versuch)
+let MUT_SEQ = 0, FLUSH_SEQ = 0;
+let OUTBOX = {};              // id → { op:'up'|'del', trashed, data, ts, tries }
 let syncErr = false;
-async function pushUpsert(obj, trashed){
-  if (!sb || !USER) return;
-  try { await cloudUpsert(obj, trashed); syncErr = false; }
-  catch(e){ syncErr = true; console.warn('Sync-Fehler (upsert):', e.message); }
-  updateSyncBadge();
+let flushing = null, flushAgain = false, flushTimer = null, retryDelay = 0, firstPendingAt = 0;
+let syncing = null, syncRetryTimer = null, syncRetries = 0;
+
+/* ── Outbox (localStorage, synchron → überlebt auch einen sofortigen App-Kill) ── */
+function outboxKey(){ return 'donow.outbox.' + (USER ? USER.id : 'anon'); }
+function loadOutbox(){
+  try { OUTBOX = JSON.parse(localStorage.getItem(outboxKey()) || '{}') || {}; } catch(e){ OUTBOX = {}; }
 }
-async function pushDelete(id){
-  if (!sb || !USER) return;
-  try { await cloudDelete(id); syncErr = false; }
-  catch(e){ syncErr = true; console.warn('Sync-Fehler (delete):', e.message); }
-  updateSyncBadge();
+function saveOutbox(){
+  try {
+    if (Object.keys(OUTBOX).length) localStorage.setItem(outboxKey(), JSON.stringify(OUTBOX));
+    else localStorage.removeItem(outboxKey());
+  } catch(e){ console.warn('Outbox nicht speicherbar:', e && e.message); }
 }
+function pendingCount(){ return Object.keys(OUTBOX).length; }
+
+function queueWrite(id, entry){
+  const prev = OUTBOX[id];
+  entry.ts = Math.max(Date.now(), prev ? prev.ts + 1 : 0);   // pro Datensatz streng steigend
+  entry.tries = 0;
+  if (!pendingCount()) firstPendingAt = Date.now();
+  OUTBOX[id] = entry;
+  MUT_SEQ++;
+  saveOutbox();
+  cacheSaveSoon();
+  // Entprellen, aber bei Dauertippen nicht endlos aufschieben
+  clearTimeout(flushTimer);
+  const waited = Date.now() - (firstPendingAt || Date.now());
+  flushTimer = setTimeout(flushOutbox, waited > FLUSH_MAX_WAIT ? 0 : FLUSH_DELAY);
+}
+function pushUpsert(obj, trashed){
+  if (!obj || !obj.id || !USER) return;
+  let data;
+  try { data = JSON.parse(JSON.stringify(obj)); } catch(e){ console.warn('Nicht speicherbar:', e && e.message); return; }
+  queueWrite(obj.id, { op:'up', trashed: !!trashed, data });
+}
+function pushDelete(id){
+  if (!id || !USER) return;
+  queueWrite(id, { op:'del' });
+}
+
+/* Netz-/Sitzungsfehler → später nochmal. Echter Serverfehler (mit Code) → nicht endlos wiederholen. */
+function isTransient(err){
+  const code = String((err && err.code) || '');
+  const msg = String((err && err.message) || err || '');
+  if (!code) return true;
+  if (code === 'PGRST301' || /jwt|token|expired/i.test(msg)) return true;
+  return false;
+}
+function stillSameUser(uid){ return !!(USER && USER.id === uid); }
+function dropSent(list, uid){
+  if (!stillSameUser(uid)) return;
+  let changed = false;
+  list.forEach(({ id, e }) => { if (OUTBOX[id] && OUTBOX[id].ts === e.ts){ delete OUTBOX[id]; changed = true; } });
+  if (changed){ FLUSH_SEQ++; saveOutbox(); }
+}
+async function sendUpserts(list){
+  const rows = list.map(({ id, e }) => ({ id, data: { ...e.data, id }, trashed: !!e.trashed, updated_at: new Date(e.ts).toISOString() }));
+  const { error } = await sb.from('tasks').upsert(rows);
+  return error || null;
+}
+async function sendDeletes(list){
+  const { error } = await sb.from('tasks').delete().in('id', list.map(x => x.id));
+  return error || null;
+}
+/* Serverseitig abgelehnte Einträge einzeln probieren, damit EIN kaputter Datensatz
+   nicht die ganze Warteschlange blockiert. Nach 3 Fehlversuchen wird er verworfen. */
+async function sendSingly(list, kind, uid){
+  for (const item of list){
+    const err = kind === 'up' ? await sendUpserts([item]) : await sendDeletes([item]);
+    if (!err){ dropSent([item], uid); continue; }
+    if (isTransient(err)) throw err;
+    const cur = OUTBOX[item.id];
+    if (cur && cur.ts === item.e.ts){
+      cur.tries = (cur.tries || 0) + 1;
+      if (cur.tries >= 3){ console.warn('Datensatz verworfen (Server lehnt ab):', item.id, err.message); delete OUTBOX[item.id]; }
+      saveOutbox();
+    }
+  }
+}
+async function flushOnce(){
+  const uid = USER.id;
+  const snap = Object.entries(OUTBOX).map(([id, e]) => ({ id, e }));
+  if (!snap.length) return true;
+  try {
+    const ups = snap.filter(x => x.e.op === 'up');
+    for (let i = 0; i < ups.length; i += 100){
+      const chunk = ups.slice(i, i + 100);
+      const err = await sendUpserts(chunk);
+      if (!stillSameUser(uid)) return false;
+      if (!err) dropSent(chunk, uid);
+      else if (isTransient(err)) throw err;
+      else await sendSingly(chunk, 'up', uid);
+    }
+    const dels = snap.filter(x => x.e.op === 'del');
+    if (dels.length){
+      const err = await sendDeletes(dels);
+      if (!stillSameUser(uid)) return false;
+      if (!err) dropSent(dels, uid);
+      else if (isTransient(err)) throw err;
+      else await sendSingly(dels, 'del', uid);
+    }
+    syncErr = false; retryDelay = 0;
+    if (pendingCount()) firstPendingAt = Date.now();
+    return true;
+  } catch(err){
+    syncErr = true;
+    console.warn('Sync-Fehler (hochladen):', err && err.message);
+    retryDelay = Math.min(60000, retryDelay ? retryDelay * 2 : 2000);
+    clearTimeout(flushTimer);
+    flushTimer = setTimeout(flushOutbox, retryDelay);
+    return false;
+  }
+}
+function flushOutbox(){
+  clearTimeout(flushTimer); flushTimer = null;
+  if (flushing){ flushAgain = true; return flushing; }
+  if (!sb || !USER || !pendingCount()){ updateSyncBadge(); return Promise.resolve(); }
+  flushing = (async () => {
+    updateSyncBadge();
+    try {
+      do {
+        flushAgain = false;
+        if (!(await flushOnce())) break;
+      } while (flushAgain && USER && pendingCount());
+    } finally {
+      flushing = null;
+      updateSyncBadge();
+    }
+  })();
+  return flushing;
+}
+
+/* ── Laden: alle Zeilen seitenweise (vorher still bei 1000 abgeschnitten) ── */
+async function fetchAllRows(){
+  const rows = [];
+  for (let from = 0; ; from += SYNC_PAGE){
+    const { data, error } = await sb.from('tasks').select('id,data,trashed')
+      .order('id', { ascending:true }).range(from, from + SYNC_PAGE - 1);
+    if (error) throw error;
+    const page = data || [];
+    rows.push(...page);
+    if (page.length < SYNC_PAGE) break;
+  }
+  return rows;
+}
+/* Zeilen → App-Zustand. Noch nicht hochgeladene lokale Änderungen gewinnen immer. */
+function distributeRows(rows){
+  const map = new Map();
+  (rows || []).forEach(r => { if (r && r.id) map.set(r.id, { data: r.data || {}, trashed: !!r.trashed }); });
+  Object.keys(OUTBOX).forEach(id => {
+    const e = OUTBOX[id];
+    if (e.op === 'del') map.delete(id);
+    else map.set(id, { data: JSON.parse(JSON.stringify(e.data || {})), trashed: !!e.trashed });
+  });
+  const b = { active:[], trash:[], links:[], weights:[], notes:[], areas:[], legacyNoteAreas:[], workout:null };
+  map.forEach((row, id) => {
+    const obj = row.data;
+    obj.id = id;
+    if (obj._kind === 'link'){ b.links.push(obj); return; }
+    if (obj._kind === 'workout'){ b.workout = obj; return; }
+    if (obj._kind === 'weight'){ b.weights.push(obj); return; }
+    if (obj._kind === 'note'){ b.notes.push(obj); return; }
+    if (obj._kind === 'area'){ b.areas.push(obj); return; }
+    if (obj._kind === 'notearea'){ b.legacyNoteAreas.push(obj); return; }
+    if (row.trashed) b.trash.push(obj); else b.active.push(obj);
+  });
+  b.active.sort((x,y) => (x.createdAt||0) - (y.createdAt||0));
+  b.trash.sort((x,y) => (y.deletedAt||0) - (x.deletedAt||0));
+  b.links.sort((x,y) => (y.fav?1:0)-(x.fav?1:0) || (x.createdAt||0)-(y.createdAt||0));
+  b.weights.sort((x,y) => (x.date||0) - (y.date||0));
+  b.notes.sort((x,y) => (y.updatedAt||0) - (x.updatedAt||0));
+  return b;
+}
+function applyBuckets(b){
+  TASKS = b.active; TRASH = b.trash; LINKS = b.links; WEIGHTS = b.weights;
+  NOTES = b.notes; AREAS = b.areas; WORKOUT = b.workout || null;
+}
+/* Einmalige Aufräum-/Startlogik — NUR auf echtem Cloud-Stand, nie auf Cache oder offline
+   (sonst könnte ein Standard-Trainingsplan deinen echten Plan in der Cloud überschreiben). */
+function afterCloudLoad(legacyNoteAreas){
+  migrateAreas(legacyNoteAreas || []);
+  if (WORKOUT) WORKOUT = migrateWorkout(WORKOUT);
+  else { WORKOUT = defaultWorkoutPlan(); pushUpsert(WORKOUT, false); }
+}
+
+/* Läuft gerade eine Eingabe oder ist ein Sheet offen? Dann Daten nicht unter den Füßen tauschen. */
+function isBusy(){
+  if (document.querySelector('.overlay') || sortMenuEl) return true;
+  if (document.body.classList.contains('dnd-active')) return true;
+  const a = document.activeElement;
+  return !!(a && a !== document.body && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable));
+}
+/* Aufgeschobener Abgleich startet sofort, sobald das Sheet zu ist bzw. das Eingabefeld verlassen wird. */
+let _syncDeferred = false;
+function resumeDeferredSync(){ if (_syncDeferred && USER && !isBusy()){ _syncDeferred = false; syncFromCloud(); } }
+new MutationObserver(resumeDeferredSync).observe(document.body || document.documentElement, { childList:true });
+document.addEventListener('focusout', () => setTimeout(resumeDeferredSync, 60));
+function scheduleSyncRetry(){
+  clearTimeout(syncRetryTimer);
+  if (++syncRetries > 15){ syncRetries = 0; return; }   // gibt nach ~1 Min auf; nächster App-Fokus probiert erneut
+  syncRetryTimer = setTimeout(() => syncFromCloud(), 4000);
+}
+/* Cloud-Stand holen und übernehmen. opts.force: auch übernehmen, wenn gerade etwas offen ist
+   (nur beim allerersten Laden ohne Cache). opts.noRender: nicht neu zeichnen. */
+function syncFromCloud(opts){
+  opts = opts || {};
+  if (!sb || !USER) return Promise.resolve(false);
+  if (syncing) return syncing;
+  const uid = USER.id;
+  syncing = (async () => {
+    LAST_SYNC = Date.now();
+    clearTimeout(syncRetryTimer); _syncDeferred = false;
+    try {
+      for (let attempt = 0; attempt < 3; attempt++){
+        await flushOutbox();
+        const m0 = MUT_SEQ, f0 = FLUSH_SEQ;
+        const rows = await fetchAllRows();
+        if (!stillSameUser(uid)) return false;
+        if (m0 !== MUT_SEQ || f0 !== FLUSH_SEQ || flushing) continue;   // währenddessen geändert → frisch holen
+        if (!opts.force && isBusy()){ _syncDeferred = true; scheduleSyncRetry(); return 'busy'; }
+        const b = distributeRows(rows);
+        applyBuckets(b);
+        CLOUD_LOADED = true;
+        afterCloudLoad(b.legacyNoteAreas);
+        syncErr = false; syncRetries = 0;
+        cacheSaveSoon(0);
+        if (!opts.noRender && $('app').classList.contains('shown')) render();
+        return true;
+      }
+      scheduleSyncRetry();
+      return false;
+    } catch(e){
+      syncErr = true;
+      console.warn('Sync-Fehler (laden):', e && e.message);
+      return false;
+    } finally {
+      syncing = null;
+      updateSyncBadge();
+    }
+  })();
+  return syncing;
+}
+
+/* ── Gerätespeicher (IndexedDB): Abbild aller Daten für den Sofort-Start ── */
+let _idbP = null;
+function idb(){
+  if (_idbP) return _idbP;
+  _idbP = new Promise((res, rej) => {
+    if (!window.indexedDB){ rej(new Error('kein IndexedDB')); return; }
+    const r = indexedDB.open('donow', 1);
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('kv')) r.result.createObjectStore('kv'); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+    r.onblocked = () => rej(new Error('IndexedDB blockiert'));
+  });
+  _idbP.catch(() => { _idbP = null; });
+  return _idbP;
+}
+function idbReq(mode, fn){
+  return idb().then(db => new Promise((res, rej) => {
+    const tx = db.transaction('kv', mode);
+    const req = fn(tx.objectStore('kv'));
+    tx.oncomplete = () => res(req ? req.result : undefined);
+    tx.onerror = () => rej(tx.error);
+    tx.onabort = () => rej(tx.error);
+  }));
+}
+function withTimeout(p, ms){ return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]); }
+function stateToRows(){
+  const out = [];
+  const add = (o, trashed) => { if (o && o.id) out.push({ id:o.id, data:o, trashed:!!trashed }); };
+  TASKS.forEach(t => add(t, false)); TRASH.forEach(t => add(t, true));
+  LINKS.forEach(o => add(o)); WEIGHTS.forEach(o => add(o)); NOTES.forEach(o => add(o)); AREAS.forEach(o => add(o));
+  if (WORKOUT) add(WORKOUT);
+  return out;
+}
+let cacheTimer = null;
+function cacheSaveSoon(ms){ clearTimeout(cacheTimer); cacheTimer = setTimeout(cacheSaveNow, ms == null ? 1500 : ms); }
+function cacheSaveNow(){
+  clearTimeout(cacheTimer); cacheTimer = null;
+  if (!USER) return;
+  const key = 'snap:' + USER.id;
+  let rows;
+  try { rows = stateToRows(); } catch(e){ return; }
+  idbReq('readwrite', st => st.put({ v:1, ts:Date.now(), rows }, key))
+    .catch(e => console.warn('Gerätespeicher:', e && e.message));
+}
+async function cacheLoad(uid){
+  try {
+    const s = await withTimeout(idbReq('readonly', st => st.get('snap:' + uid)), 1500);
+    return (s && Array.isArray(s.rows)) ? s : null;
+  } catch(e){ return null; }
+}
+function cacheClear(uid){ idbReq('readwrite', st => st.delete('snap:' + uid)).catch(() => {}); }
 
 function updateSyncBadge(){
+  const n = pendingCount();
+  const state = (syncErr || (n && navigator.onLine === false)) ? 'off' : (flushing ? 'wait' : 'ok');
+  const txt = state === 'off'
+    ? (n ? `Offline – ${n} ${n===1?'Änderung wartet':'Änderungen warten'} (gesichert)` : 'Offline – zeigt letzten Stand')
+    : state === 'wait' ? 'Synchronisiere…' : 'Synchron mit Cloud';
   const el = document.getElementById('syncBadge');
-  if (!el) return;
-  el.innerHTML = syncErr
-    ? `<span class="sync-dot off"></span>Offline – Änderungen lokal`
-    : `<span class="sync-dot"></span>Synchron mit Cloud`;
+  if (el) el.innerHTML = `<span class="sync-dot ${state==='off'?'off':state==='wait'?'wait':''}"></span>${txt}`;
+  const foot = document.querySelector('.side-foot');
+  if (foot) foot.textContent = state === 'off' ? `DoNow · offline${n?` · ${n} ausstehend`:''}` : 'DoNow · synchron';
 }
+
 
 /* ═══════════════ PROFIL (lokal, da geräteunabhängig gewünscht) ═══════════════ */
 function saveName(v){ NAME = v; try{ localStorage.setItem('pilot.name', v); }catch(e){} }
@@ -1786,10 +2140,34 @@ function setAuthMode(mode){
   showLoginMsg('');
 }
 
+/* Alles im Speicher zurücksetzen (Abmelden). */
+function resetLocalState(){
+  TASKS = []; TRASH = []; LINKS = []; WEIGHTS = []; NOTES = []; AREAS = []; WORKOUT = null;
+  OUTBOX = {}; CLOUD_LOADED = false; syncErr = false; _appShown = false;
+  VIEW = 'overview'; OV_MODE = 'today'; AREA_OPEN = null; NOTE_OPEN = null; DOC_FOLDER = null;
+  SPORT_DAY = null; NUTRI_DAY = null; AREA_FILTER = null; SEARCH = '';
+}
 async function doLogout(){
-  if (sb) { try { await sb.auth.signOut(); } catch(e){} }
+  if (!USER) return;
+  // Noch nicht hochgeladene Änderungen? Erst senden — klappt das nicht, ehrlich warnen.
+  if (pendingCount()){
+    await flushOutbox();
+    if (pendingCount()){
+      const n = pendingCount();
+      const ok = await confirmSheet({ title:'Nicht synchronisierte Änderungen',
+        message:`${n} ${n===1?'Änderung ist':'Änderungen sind'} noch nicht in der Cloud (kein Netz?). Beim Abmelden gehen sie verloren.`,
+        confirmText:'Trotzdem abmelden', danger:true });
+      if (!ok) return;
+    }
+  }
+  const uid = USER.id;
+  USER = null;   // ab hier keine Schreibvorgänge mehr
+  try { localStorage.removeItem('donow.outbox.' + uid); } catch(e){}
+  cacheClear(uid);
   clearUIState();
-  USER = null; TASKS = []; TRASH = [];
+  resetLocalState();
+  document.querySelectorAll('.overlay').forEach(o => o.remove());
+  if (sb) { try { await sb.auth.signOut(); } catch(e){} }
   $('app').classList.remove('shown');
   $('login').style.display = 'flex';
 }
@@ -1871,7 +2249,8 @@ function openFactoryResetSheet(){
       // 3. Alle Datenbank-Zeilen des Nutzers löschen (RLS schützt: nur eigene)
       const { error: delErr } = await sb.from('tasks').delete().eq('user_id', USER.id);
       if (delErr) throw delErr;
-      // 4. Lokalen Zustand komplett zurücksetzen
+      // 4. Lokalen Zustand komplett zurücksetzen (inkl. Warteschlange + Gerätespeicher)
+      OUTBOX = {}; saveOutbox(); cacheClear(USER.id);
       TASKS = []; TRASH = []; LINKS = []; WEIGHTS = []; NOTES = []; AREAS = [];
       WORKOUT = null;
       clearUIState();
@@ -1887,30 +2266,32 @@ function openFactoryResetSheet(){
   };
 }
 
+let _appShown = false;
+/* Anmeldung steht. Nur beim ERSTEN Mal pro Nutzer laden — Token-Erneuerungen (stündlich,
+   nach längerem Hintergrund) lösten vorher jedes Mal ein komplettes Neuladen aus. */
 async function onLoggedIn(session){
+  if (!session || !session.user) return;
+  if (USER && USER.id === session.user.id){ USER = session.user; flushOutbox(); return; }
   USER = session.user;
+  const uid = USER.id;
+  CLOUD_LOADED = false; syncErr = false;
+  loadOutbox();
   $('login').style.display = 'none';
-  $('boot').style.display = 'flex';
-  try {
-    const { active, trash, links, workout, weights, notes, areas, legacyNoteAreas } = await cloudLoadAll();
-    TASKS = active; TRASH = trash; LINKS = links; WEIGHTS = weights;
-    NOTES = notes || [];
-    AREAS = areas || [];
-    migrateAreas(legacyNoteAreas || []);
-    if (workout){
-      WORKOUT = migrateWorkout(workout);
-    } else {
-      // Erstes Anmelden: optimalen Plan anlegen und in die Cloud schreiben
-      WORKOUT = defaultWorkoutPlan();
-      pushUpsert(WORKOUT, false);
-    }
-    syncErr = false;
-  } catch(e){
-    syncErr = true; console.warn('Initial-Load-Fehler:', e.message);
-    if (!WORKOUT) WORKOUT = defaultWorkoutPlan();
-  }
+  // 1) Sofort-Start mit dem letzten Stand aus dem Gerätespeicher
+  const snap = await cacheLoad(uid);
+  if (!stillSameUser(uid)) return;
+  if (snap){ applyBuckets(distributeRows(snap.rows)); showApp(); }
+  else $('boot').style.display = 'flex';
+  // 2) Aktuellen Cloud-Stand holen (mit Cache: still im Hintergrund)
+  await syncFromCloud({ force: !snap, noRender: !_appShown });
+  if (!stillSameUser(uid)) return;
+  if (!_appShown) showApp();
+  if (pendingCount()) flushOutbox();
+}
+function showApp(){
   $('boot').style.display = 'none';
   $('app').classList.add('shown');
+  _appShown = true;
   // Letzten Zustand wiederherstellen (statt immer auf Übersicht zu starten)
   _restoringUI = true;
   const restored = restoreUIState();
@@ -1921,7 +2302,6 @@ async function onLoggedIn(session){
   if (!restored){ VIEW = 'overview'; OV_MODE = 'today'; }
   _restoringUI = false;
   render();
-  // Scrollposition wiederherstellen (nach dem Rendern)
   if (restored && restored.scrollY){
     requestAnimationFrame(() => window.scrollTo(0, restored.scrollY));
   }
@@ -1929,12 +2309,24 @@ async function onLoggedIn(session){
 
 /* ═══════════════ DATEN-OPERATIONEN (optimistisch + Sync) ═══════════════ */
 
+/* Kurzfassung, wann/wo eine Aufgabe landet — für die Bestätigung nach dem Anlegen. */
+function dueHint(t){
+  const di = t.due ? dueInfo(t.due, t.hasTime) : null;
+  const parts = [di ? di.label : 'ohne Datum'];
+  if (t.category) parts.push('#' + t.category);
+  if (t.priority && PRIO[t.priority]) parts.push(PRIO[t.priority].t);
+  return parts.join(' · ');
+}
 function addQuick(raw){
   const p = parseInput(raw);
   const t = { id:uid(), type:"task", text:p.text, notes:"", priority:p.priority, category:p.category,
     status:"offen", due:p.due, hasTime:p.hasTime, notify:false, repeat:"none", done:false,
     completedAt:null, subtasks:[], createdAt:Date.now() };
   TASKS.push(t); render(); pushUpsert(t, false);
+  // Rückmeldung: In „Heute“ tauchen z. B. morgige Aufgaben nicht auf — ohne Hinweis wirkte das wie verschwunden.
+  showToast(`Hinzugefügt · ${dueHint(t)}`, () => {
+    TASKS = TASKS.filter(x => x.id !== t.id); pushDelete(t.id); render();
+  });
 }
 
 function saveTask(draft){
@@ -1986,11 +2378,13 @@ function toggleDone(id){
 
   // Wiederkehrende Aufgabe mit Datum: nicht abhaken, sondern aufs nächste Datum rücken.
   if (!t.done && hasRepeat(t.repeat) && t.due){
-    let next = advanceDate(new Date(t.due), t.repeat);
+    const anchor = t.repeat === 'monthly' ? (t.repeatDay || new Date(t.due).getDate()) : null;
+    if (anchor) t.repeatDay = anchor;
+    let next = advanceDate(new Date(t.due), t.repeat, anchor);
     // Falls das nächste Datum schon vorbei ist, so lange weiterrücken bis es heute/künftig liegt.
     const todayStart = startOfDay(new Date()).getTime();
     let guard = 0;
-    while (startOfDay(next).getTime() < todayStart && guard < 1000){ next = advanceDate(next, t.repeat); guard++; }
+    while (startOfDay(next).getTime() < todayStart && guard < 1000){ next = advanceDate(next, t.repeat, anchor); guard++; }
     t.due = next.toISOString();
     t.done = false; t.status = "offen"; t.completedAt = null;
     // Teilschritte für den neuen Durchlauf zurücksetzen
@@ -2059,19 +2453,19 @@ function emptyTrash(){
 
 /* ── Bereiche/Kategorien verwalten ── */
 async function renameArea(oldName){
-  const neu = (await promptSheet({ title:'Bereich umbenennen', placeholder:'Name', value:oldName, confirmText:'Umbenennen' }) || '').trim();
+  const neu = (await promptSheet({ title:'Kategorie umbenennen', placeholder:'Name', value:oldName, confirmText:'Umbenennen' }) || '').trim();
   if (!neu || neu === oldName) return;
   let n = 0;
   TASKS.forEach(t => { if (t.category === oldName){ t.category = neu; n++; pushUpsert(t, false); } });
   TRASH.forEach(t => { if (t.category === oldName){ t.category = neu; pushUpsert(t, true); } });
   render();
-  showToast(`Bereich umbenannt (${n} ${n===1?'Aufgabe':'Aufgaben'})`);
+  showToast(`Kategorie umbenannt (${n} ${n===1?'Aufgabe':'Aufgaben'})`);
 }
 async function deleteArea(name){
   const affected = TASKS.filter(t => t.category === name);
   const ok = await confirmSheet({
-    title:`Bereich „${name}" löschen?`,
-    message:`${affected.length} ${affected.length===1?'Aufgabe bleibt':'Aufgaben bleiben'} erhalten und ${affected.length===1?'wird':'werden'} „Ohne Bereich" zugeordnet.`,
+    title:`Kategorie „${name}" löschen?`,
+    message:`${affected.length} ${affected.length===1?'Aufgabe bleibt':'Aufgaben bleiben'} erhalten und ${affected.length===1?'wird':'werden'} „Ohne Kategorie" zugeordnet.`,
     confirmText:'Löschen', danger:true
   });
   if (!ok) return;
@@ -2079,7 +2473,7 @@ async function deleteArea(name){
   affected.forEach(t => { t.category = null; pushUpsert(t, false); });
   if (AREA_FILTER === name) AREA_FILTER = null;
   render();
-  showToast(`Bereich „${name}" entfernt`);
+  showToast(`Kategorie „${name}" entfernt`);
 }
 
 /* ═══════════════ LINKS (Shortcut-Sammlung) ═══════════════ */
@@ -2242,7 +2636,7 @@ function promptSheet(opts){
 function showToast(msg, undo){
   const el = $('toast');
   toastUndo = undo || null;
-  el.innerHTML = IC.restore +
+  el.innerHTML = (undo ? IC.restore : IC.check) +
     `<span>${esc(msg)}</span>` +
     (undo ? `<button class="toast-undo" id="toastUndoBtn">Rückgängig</button>` : '');
   el.classList.add('show');
@@ -2252,6 +2646,10 @@ function showToast(msg, undo){
 }
 
 /* ═══════════════ RENDER ═══════════════ */
+const SEEN_CARDS = new Set();   // Karten, die schon einmal gezeigt wurden (nur neue bekommen die Einblend-Animation)
+let _remBannerShown = false;
+let SHOW_ALL_DONE = false;      // „Erledigt“-Gruppe komplett zeigen?
+let _renderedDay = '';          // Tag des letzten Renderns (für den Mitternachts-Wechsel)
 
 function taskCardHTML(t){
   const di = dueInfo(t.due, t.hasTime);
@@ -2290,7 +2688,8 @@ function taskCardHTML(t){
 
   const flagIcon = '<svg viewBox="0 0 24 24" fill="'+(p.c)+'" stroke="'+p.c+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:11px;height:11px"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>';
 
-  return `<div class="task ${t.done?'done':''}" data-card="${esc(t.id)}">
+  const isNewCard = !SEEN_CARDS.has(t.id); SEEN_CARDS.add(t.id);
+  return `<div class="task ${t.done?'done':''}${isNewCard?' enter':''}" data-card="${esc(t.id)}">
     <div class="pbar" style="background:${st.c}"></div>
     <div class="task-row">
       <button class="cbox ${isRem?'rem':''} ${t.done?'checked':''}" data-toggle="${esc(t.id)}" aria-label="Erledigt">${t.done?IC.check:''}</button>
@@ -2309,9 +2708,9 @@ function taskCardHTML(t){
   </div>`;
 }
 
-function groupHTML(label, arr, over){
+function groupHTML(label, arr, over, total){
   if (!arr.length) return '';
-  let h = `<div class="group-h ${over?'over':''}"><span class="lbl">${label}</span><span class="ln"></span><span class="cnt">${arr.length}</span></div>`;
+  let h = `<div class="group-h ${over?'over':''}"><span class="lbl">${label}</span><span class="ln"></span><span class="cnt">${total || arr.length}</span></div>`;
   h += arr.map(taskCardHTML).join('');
   return h;
 }
@@ -2358,12 +2757,14 @@ function renderToday(active, completed){
       </div>`;
     }).join('');
     const more = due.length>4 ? `<div class="rem-more">+${due.length-4} weitere</div>` : '';
-    h += `<div class="rem-banner">
+    h += `<div class="rem-banner${_remBannerShown?'':' enter'}">
       <div class="rem-head"><span class="rem-bell">${IC.bell}</span><span class="rem-title">${due.length} ${due.length===1?'Erinnerung':'Erinnerungen'}</span></div>
       <div class="rem-list">${items}${more}</div>
     </div>`;
   }
 
+  _remBannerShown = due.length > 0;
+  _lastRemCount = due.length;
   h += groupHTML("Überfällig", g.over, true);
   h += groupHTML("Heute", g.today, false);
   if (!g.over.length && !g.today.length && !todayDone.length){
@@ -2378,10 +2779,10 @@ function renderList(active, completed){
   let banner = '';
   if (AREA_FILTER){
     const isNone = AREA_FILTER === '__none__';
-    const label = isNone ? 'Ohne Bereich' : AREA_FILTER;
+    const label = isNone ? 'Ohne Kategorie' : AREA_FILTER;
     active = active.filter(t => isNone ? !t.category : t.category === AREA_FILTER);
     completed = completed.filter(t => isNone ? !t.category : t.category === AREA_FILTER);
-    banner = `<div class="filter-banner"><span>Bereich: <b>${esc(label)}</b></span><button id="clearFilter">${IC.x}Filter aufheben</button></div>`;
+    banner = `<div class="filter-banner"><span>Kategorie: <b>${esc(label)}</b></span><button id="clearFilter">${IC.x}Filter aufheben</button></div>`;
   }
   const g = computeGroups(active);
   let h = banner + groupHTML("Überfällig", g.over, true)
@@ -2389,9 +2790,16 @@ function renderList(active, completed){
         + groupHTML("Diese Woche", g.soon, false)
         + groupHTML("Später", g.later, false)
         + groupHTML("Kein Datum", g.none, false);
-  if (completed.length) h += groupHTML("Erledigt", completed, false);
+  if (completed.length){
+    const doneSorted = completed.slice().sort((a,b) => (b.completedAt||0) - (a.completedAt||0));
+    const full = SHOW_ALL_DONE || !!SEARCH.trim();
+    h += groupHTML("Erledigt", full ? doneSorted : doneSorted.slice(0, 15), false, doneSorted.length);
+    if (doneSorted.length > 15 && !SEARCH.trim()){
+      h += `<button class="more-done" data-moredone="1">${SHOW_ALL_DONE ? 'Weniger anzeigen' : `Alle ${doneSorted.length} erledigten anzeigen`}</button>`;
+    }
+  }
   if (!active.length && !completed.length){
-    h = banner + `<div class="empty"><div class="display">${AREA_FILTER?'Keine Aufgaben in diesem Bereich.':'Noch nichts geplant.'}</div><div style="font-size:13px">${AREA_FILTER?'':'Schreib deine erste Aufgabe oben rein — oder tipp aufs Regler-Symbol für alle Details.'}</div></div>`;
+    h = banner + `<div class="empty"><div class="display">${AREA_FILTER?'Keine Aufgaben in dieser Kategorie.':'Noch nichts geplant.'}</div><div style="font-size:13px">${AREA_FILTER?'':'Schreib deine erste Aufgabe oben rein — oder tipp aufs Regler-Symbol für alle Details.'}</div></div>`;
   }
   return h;
 }
@@ -2452,11 +2860,11 @@ function renderAreas(active){
 
   let h = '';
   if (cats.length){
-    h += `<p class="mode-hint">Tipp einen Bereich an, um nur dessen Aufgaben zu sehen.</p>`;
+    h += `<p class="mode-hint">Tipp eine Kategorie an, um nur deren Aufgaben zu sehen.</p>`;
   }
 
   if (!cats.length){
-    h += `<div class="empty"><div class="big-icon" style="color:var(--faint);margin-bottom:12px;display:flex;justify-content:center">${IC.layers}</div><div class="display">Noch keine Bereiche.</div><div style="font-size:13px">Vergib beim Anlegen einer Aufgabe eine Kategorie (z. B. <b>#arbeit</b>) — sie taucht dann automatisch hier auf.</div></div>`;
+    h += `<div class="empty"><div class="big-icon" style="color:var(--faint);margin-bottom:12px;display:flex;justify-content:center">${IC.layers}</div><div class="display">Noch keine Kategorien.</div><div style="font-size:13px">Vergib beim Anlegen einer Aufgabe eine Kategorie (z. B. <b>#arbeit</b>) — sie taucht dann automatisch hier auf.</div></div>`;
   } else {
     h += `<div class="area-grid">`;
     cats.forEach((c,i) => {
@@ -2468,7 +2876,7 @@ function renderAreas(active){
         </div>
         <div class="area-actions">
           <button class="area-btn" data-arearename="${esc(c)}" title="Umbenennen">${IC.edit}</button>
-          <button class="area-btn del" data-areadelete="${esc(c)}" title="Bereich löschen">${IC.trash}</button>
+          <button class="area-btn del" data-areadelete="${esc(c)}" title="Kategorie löschen">${IC.trash}</button>
         </div>
       </div>`;
     });
@@ -2476,7 +2884,7 @@ function renderAreas(active){
     if (map["__none__"]){
       const m = map["__none__"];
       h += `<div class="area-card muted" data-catfilter="__none__">
-        <div class="area-main"><div class="area-name">Ohne Bereich</div><div class="area-stats">${m.count} ${m.count===1?'Aufgabe':'Aufgaben'}${m.minutes?` · ~${fmtTime(m.minutes)}`:''}</div></div>
+        <div class="area-main"><div class="area-name">Ohne Kategorie</div><div class="area-stats">${m.count} ${m.count===1?'Aufgabe':'Aufgaben'}${m.minutes?` · ~${fmtTime(m.minutes)}`:''}</div></div>
       </div>`;
     }
     h += `</div>`;
@@ -2588,7 +2996,7 @@ function docFolderDelete(id){
   // Direkte Unterordner hochziehen
   NOTES.forEach(n => { if (n.type==='docfolder' && n.parentId===id){ n.parentId = newParent; pushUpsert(n, false); } });
   NOTES = NOTES.filter(n => n.id !== id);
-  if (f) cloudDelete(f.id).catch(()=>{});
+  if (f) pushDelete(f.id);
 }
 function docMoveToFolder(docId, folderId){
   const d = NOTES.find(n => n.id === docId && n.type === 'doc');
@@ -2695,7 +3103,7 @@ function renderBereiche(){
   } else {
     h += `<div class="fokus-grid">`;
     sorted.forEach(area => {
-      const noteCnt = notesInAreaId(area.id).filter(n=>n.type!=='doc').length;
+      const noteCnt = notesInAreaId(area.id).filter(n=>n.type!=='doc' && n.type!=='docfolder').length;
       const docCnt = docsInAreaId(area.id).length;
       const parts = [];
       if (area.hasTools) parts.push('Tools');
@@ -3037,10 +3445,10 @@ function areaDelete(id){
   const paths = toDelete.filter(n => n.type === 'doc' && n.docPath).map(n => n.docPath);
   if (paths.length && sb){ sb.storage.from(DOC_BUCKET).remove(paths).catch(()=>{}); }
   NOTES = NOTES.filter(n => n.areaId !== id);
-  toDelete.forEach(n => cloudDelete(n.id).catch(()=>{}));
+  toDelete.forEach(n => pushDelete(n.id));
   const area = areaById(id);
   AREAS = AREAS.filter(a => a.id !== id);
-  if (area) cloudDelete(area.id).catch(()=>{});
+  if (area) pushDelete(area.id);
 }
 function noteCreate(areaId, type){
   const note = {
@@ -3143,13 +3551,17 @@ function checkItemDown(idx){
 }
 function checkItemDelete(idx){
   const n = NOTES.find(x=>x.id===NOTE_OPEN);
-  if (!n) return;
+  if (!n || !n.items || !n.items[idx]) return;
   const end = checkBlockEnd(n.items, idx);
-  const removed = n.items.slice(idx, end - idx > 0 ? end : idx+1);
-  n.items.splice(idx, end - idx);
+  const removed = n.items.splice(idx, end - idx);
   noteSave(n); render();
-  const cnt = end - idx;
-  showToast(cnt > 1 ? `${cnt} Einträge gelöscht` : 'Eintrag gelöscht');
+  const cnt = removed.length, noteId = n.id;
+  showToast(cnt > 1 ? `${cnt} Einträge gelöscht` : 'Eintrag gelöscht', () => {
+    const cur = NOTES.find(x => x.id === noteId); if (!cur) return;
+    if (!cur.items) cur.items = [];
+    cur.items.splice(Math.min(idx, cur.items.length), 0, ...removed);
+    noteSave(cur); render();
+  });
 }
 
 function noteDelete(id){
@@ -3159,7 +3571,7 @@ function noteDelete(id){
   // Sicherheitsnetz: Ist es ein Dokument? Dann über docDelete (entfernt auch die Datei sauber).
   if (obj && obj.type === 'doc'){ docDelete(id); return; }
   NOTES = NOTES.filter(n => n.id !== id);
-  cloudDelete(id).catch(()=>{});
+  pushDelete(id);
 }
 
 /* ── Dokumente: Upload zu Supabase Storage ──
@@ -3237,7 +3649,7 @@ async function uploadDoc(areaId, file, folderId){
 function docDelete(id){
   const doc = NOTES.find(n => n.id === id);
   NOTES = NOTES.filter(n => n.id !== id);
-  cloudDelete(id).catch(()=>{});
+  pushDelete(id);
   // Datei aus Storage entfernen
   if (doc && doc.docPath && sb){
     sb.storage.from(DOC_BUCKET).remove([doc.docPath]).catch(()=>{});
@@ -3324,7 +3736,12 @@ async function openTaskAttachment(taskId){
 /* ═══════════════ SPORT ═══════════════ */
 
 function renderSport(){
-  if (!WORKOUT) WORKOUT = defaultWorkoutPlan();
+  if (!WORKOUT){
+    // Offline gestartet und Plan noch nie geladen: KEINEN Standard-Plan erzeugen —
+    // der würde beim nächsten Speichern deinen echten Plan in der Cloud überschreiben.
+    if (!CLOUD_LOADED) return `<div class="sport-rest-note">Dein Trainings- und Essensplan erscheint, sobald DoNow wieder Netz hat.</div>`;
+    WORKOUT = defaultWorkoutPlan();
+  }
   let h = `<div class="subtabs">
     <button class="subtab ${SPORT_TAB==='plan'?'on':''}" data-sport="plan">${IC.dumbbell}Plan</button>
     <button class="subtab ${SPORT_TAB==='gewicht'?'on':''}" data-sport="gewicht">${IC.activity||IC.sun}Körper</button>
@@ -3562,7 +3979,7 @@ function getNutrition(){
   const def = defaultNutrition();
   const n = WORKOUT.nutrition;
   // Migration: neuer Rezept-Pool + kalibrierte Ziele — Verlaufsdaten (chosen, proteinToday) bleiben erhalten
-  if ((n._nutver || 1) < def._nutver){
+  if ((n._nutver || 1) < def._nutver && CLOUD_LOADED){
     n.recipes = def.recipes;
     n.week = def.week;
     // Ziele auf kalibrierten Startwert setzen, sofern noch auf altem Default (2400/180) oder fehlend.
@@ -3631,7 +4048,7 @@ function dateKeyForWeekday(i){
   const jsIdx = today.getDay() === 0 ? 6 : today.getDay()-1;
   const diff = i - jsIdx;
   const d = new Date(today); d.setDate(d.getDate()+diff);
-  return d.toISOString().slice(0,10);
+  return ymdLocal(d);
 }
 function dayPlanProtein(n, plan){
   let sum = 0;
@@ -4147,7 +4564,7 @@ function renderFilterPanel(){
   });
   h += `</div></div>`;
   if (cats.length){
-    h += `<div class="filter-group"><div class="filter-lbl">Bereich</div><div class="filter-chips">`;
+    h += `<div class="filter-group"><div class="filter-lbl">Kategorie</div><div class="filter-chips">`;
     cats.forEach(c => {
       h += `<button class="filter-chip ${FILTER.cat.includes(c)?'on':''}" data-fcat="${esc(c)}">${esc(c)}</button>`;
     });
@@ -4181,7 +4598,7 @@ function render(){
       <button class="subtab ${OV_MODE==='today'?'on':''}" data-ov="today">${IC.sun}Heute</button>
       <button class="subtab ${OV_MODE==='all'?'on':''}" data-ov="all">${IC.list}Alle</button>
       <button class="subtab ${OV_MODE==='matrix'?'on':''}" data-ov="matrix">${IC.grid}Matrix</button>
-      <button class="subtab ${OV_MODE==='areas'?'on':''}" data-ov="areas">${IC.layers}Bereiche</button>
+      <button class="subtab ${OV_MODE==='areas'?'on':''}" data-ov="areas">${IC.layers}Kategorien</button>
     </div>`;
 
     // Suche + Filter + Sortierung — bei Heute/Alle sinnvoll
@@ -4222,6 +4639,7 @@ function render(){
   }
 
   contentEl.innerHTML = h;
+  _renderedDay = dayKeyNow();
   renderNav();
   bindRoot();
   if (VIEW === 'settings') updateSyncBadge();
@@ -4254,10 +4672,15 @@ function bindRoot(){
   if (aDel) aDel.onclick = async () => {
     const id = aDel.dataset.areadel;
     const area = areaById(id);
-    const noteCnt = notesInAreaId(id).length;
+    const inArea = notesInAreaId(id);
+    const nN = inArea.filter(n => n.type !== 'doc' && n.type !== 'docfolder').length;
+    const nD = inArea.filter(n => n.type === 'doc').length;
+    const bits = [];
+    if (nN) bits.push(`${nN} ${nN===1?'Notiz':'Notizen'}`);
+    if (nD) bits.push(`${nD} ${nD===1?'Dokument':'Dokumente'}`);
     const ok = await confirmSheet({
       title:`Bereich „${area?area.name:''}" löschen?`,
-      message: noteCnt ? `${noteCnt} Notiz(en) in diesem Bereich werden mitgelöscht.` : '',
+      message: bits.length ? `${bits.join(' und ')} ${nN+nD===1?'wird':'werden'} mitgelöscht.` : '',
       confirmText:'Löschen', danger:true
     });
     if (ok){ areaDelete(id); AREA_OPEN = null; render(); }
@@ -4317,9 +4740,15 @@ function bindRoot(){
   if (wAdd) wAdd.onclick = () => openWeightSheet();
   document.querySelectorAll('[data-weightdel]').forEach(b => b.onclick = () => {
     const id = b.dataset.weightdel;
-    WEIGHTS = WEIGHTS.filter(w => w.id !== id);
-    cloudDelete(id).catch(()=>{});
+    const w = WEIGHTS.find(x => x.id === id); if (!w) return;
+    WEIGHTS = WEIGHTS.filter(x => x.id !== id);
+    pushDelete(id);
     render();
+    showToast(`${String(w.kg).replace('.',',')} kg gelöscht`, () => {
+      if (WEIGHTS.some(x => x.id === id)) return;
+      WEIGHTS.push(w); WEIGHTS.sort((a,b) => (a.date||0) - (b.date||0));
+      pushUpsert(w, false); render();
+    });
   });
   // ── Ernährungs-Handler ──
   document.querySelectorAll('[data-nutriday]').forEach(b => b.onclick = () => { NUTRI_DAY = +b.dataset.nutriday; render(); window.scrollTo(0,0); });
@@ -4581,7 +5010,14 @@ function bindRoot(){
 
   const qi = $('quickInput');
   if (qi){
-    qi.onkeydown = e => { if (e.key === 'Enter'){ const v = qi.value.trim(); if (v){ addQuick(v); } } };
+    qi.onkeydown = e => {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      const v = qi.value.trim();
+      if (!v) return;
+      e.preventDefault();
+      addQuick(v);
+      const q = $('quickInput'); if (q) q.focus();   // Tastatur bleibt offen → nächste Aufgabe direkt tippen
+    };
     $('addBtn').onclick = () => {
       const raw = qi.value.trim();
       if (raw){ addQuick(raw); }
@@ -4601,6 +5037,9 @@ function bindRoot(){
   document.querySelectorAll('[data-more]').forEach(b => b.onclick = e => { e.stopPropagation(); openTaskMenu(b, b.dataset.more); });
   document.querySelectorAll('[data-sub]').forEach(b => b.onclick = e => { e.stopPropagation(); e.preventDefault(); const [id,sid]=b.dataset.sub.split('|'); toggleSub(id,sid); });
   document.querySelectorAll('[data-stop]').forEach(el => el.onclick = e => e.stopPropagation());
+
+  const moreDone = document.querySelector('[data-moredone]');
+  if (moreDone) moreDone.onclick = () => { SHOW_ALL_DONE = !SHOW_ALL_DONE; render(); };
 
   // Papierkorb
   document.querySelectorAll('[data-restore]').forEach(b => b.onclick = () => restoreTask(b.dataset.restore));
@@ -4836,7 +5275,7 @@ function openSheet(draft){
   DRAFT._calOpen = !!DRAFT.due;  // Kalender nur aufklappen, wenn schon ein Datum gesetzt ist
   DRAFT._timeOn = !!(DRAFT.due && DRAFT.hasTime);
   DRAFT._h = (DRAFT.due && DRAFT.hasTime) ? new Date(DRAFT.due).getHours() : 9;
-  DRAFT._min = (DRAFT.due && DRAFT.hasTime) ? Math.round(new Date(DRAFT.due).getMinutes()/5)*5 : 0;
+  DRAFT._min = (DRAFT.due && DRAFT.hasTime) ? Math.min(55, Math.round(new Date(DRAFT.due).getMinutes()/5)*5) : 0;
   DRAFT._calMonth = startOfDay(new Date(DRAFT._dateVal)).toISOString();
   if (isCustomRepeat(DRAFT.repeat)){ DRAFT._repN = DRAFT.repeat.n; DRAFT._repUnit = DRAFT.repeat.unit; }
   if (!DRAFT.status) DRAFT.status = DRAFT.done ? "erledigt" : "offen";
@@ -4897,14 +5336,21 @@ function openLinkSheet(link){
       clr.style.display = '';
     } else {
       const fav = faviconFor($('lkUrl').value || LINK_DRAFT.url);
-      prev.innerHTML = fav ? `<img src="${fav}" alt="" onerror="this.parentNode.innerHTML='${IC.link.replace(/'/g,"\\'")}'">` : IC.link;
+      if (fav){
+        // Fallback per JS (das SVG im onerror-Attribut zerbrach wegen der Anführungszeichen)
+        const img = new Image(); img.alt = '';
+        img.onerror = () => { if (prev.contains(img)) prev.innerHTML = IC.link; };
+        img.src = fav;
+        prev.innerHTML = ''; prev.appendChild(img);
+      } else prev.innerHTML = IC.link;
       clr.style.display = 'none';
     }
   };
   refreshLogo();
 
   $('linkClose').onclick = closeLinkSheet;
-  $('lkUrl').addEventListener('input', () => { if (!LINK_DRAFT.icon) refreshLogo(); });
+  let _favTimer = null;   // Favicon erst nach kurzer Tipp-Pause laden (nicht bei jedem Buchstaben)
+  $('lkUrl').addEventListener('input', () => { clearTimeout(_favTimer); _favTimer = setTimeout(() => { if (LINK_DRAFT && !LINK_DRAFT.icon) refreshLogo(); }, 400); });
   $('lkLogoPick').onclick = () => $('lkLogoFile').click();
   $('lkLogoFile').onchange = async e => {
     const file = e.target.files && e.target.files[0];
@@ -5278,8 +5724,17 @@ function openExerciseSheet(i, j){
     closeSportSheet(); render();
   };
   const del = $('exDelete');
-  if (del) del.onclick = () => {
-    WORKOUT.days[i].exercises.splice(j, 1);
+  if (del) del.onclick = async () => {
+    const logs = (ex.log || []).length;
+    if (logs){
+      const ok = await confirmSheet({ title:'Übung aus diesem Tag entfernen?',
+        message:`${logs} ${logs===1?'Eintrag':'Einträge'} aus deinem Verlauf ${logs===1?'geht':'gehen'} dabei verloren.`,
+        confirmText:'Entfernen', danger:true });
+      if (!ok) return;
+    }
+    const day = WORKOUT.days[i];
+    const k = day.exercises.indexOf(ex);
+    if (k >= 0) day.exercises.splice(k, 1);
     pushUpsert(WORKOUT, false);
     closeSportSheet(); render();
   };
@@ -5289,7 +5744,7 @@ function openExerciseSheet(i, j){
 function openWeightSheet(){
   const ov = document.createElement('div');
   ov.className = 'overlay';
-  const today = new Date().toISOString().slice(0,10);
+  const today = ymdLocal(new Date());
   ov.innerHTML = `<div class="sheet" id="sportSheetInner">
     <div class="sheet-head"><div class="sheet-title">Gewicht eintragen</div><button class="sheet-x" id="sportClose">${IC.x}</button></div>
     <div class="sheet-body">
@@ -5496,7 +5951,7 @@ function renderSheet(){
 
   let h = `<div class="sheet-head">
     <button class="h-x" id="sheetClose">${IC.x}</button>
-    <span class="h-title">${d.id ? "Bearbeiten" : (isRem ? "Neue Erinnerung" : "Neue Aufgabe")}</span>
+    <span class="h-title">${!d._isNew ? "Bearbeiten" : (isRem ? "Neue Erinnerung" : "Neue Aufgabe")}</span>
     <button class="h-ok" id="sheetSave" ${!(d.text&&d.text.trim())?'disabled':''}>${IC.check}</button>
   </div><div class="sheet-body">`;
 
@@ -5680,6 +6135,7 @@ function buildFromDraft(){
     due, hasTime, notify: d._dateOn ? d.notify : false, repeat,
     status: eff, done, completedAt: done ? (d.completedAt || Date.now()) : null,
     subtasks: isRem ? [] : (d.subtasks||[]).filter(s => (s.text||'').trim()),
+    repeatDay: (due && due === d.due && d.repeatDay) ? d.repeatDay : null,
     attach: d.attach || null,
     createdAt: d.createdAt
   };
@@ -5687,19 +6143,23 @@ function buildFromDraft(){
 
 function bindSheet(){
   $('sheetClose').onclick = closeSheet;
-  $('sheetSave').onclick = () => {
+  const commit = () => {
     if (!(DRAFT.text&&DRAFT.text.trim())) return;
     // Bestehende Aufgabe + Anhang wurde ersetzt → alten aus dem Speicher löschen.
     if (DRAFT._attachAtOpen && (!DRAFT.attach || DRAFT.attach.path !== DRAFT._attachAtOpen) && sb){
       sb.storage.from(DOC_BUCKET).remove([DRAFT._attachAtOpen]).catch(()=>{});
     }
-    saveTask(buildFromDraft());
+    const isNew = DRAFT._isNew;
+    const saved = buildFromDraft();
+    saveTask(saved);
     closeSheet(true);
+    if (isNew) showToast(`Angelegt · ${dueHint(saved)}`);
   };
+  $('sheetSave').onclick = commit;
 
   const title = $('sTitle');
   title.oninput = () => { DRAFT.text = title.value; $('sheetSave').disabled = !title.value.trim(); };
-  title.onkeydown = e => { if (e.key==='Enter' && title.value.trim()){ saveTask(buildFromDraft()); closeSheet(true); } };
+  title.onkeydown = e => { if (e.key==='Enter' && !e.isComposing && title.value.trim()){ e.preventDefault(); commit(); } };
   const notes = $('sNotes');
   if (notes) notes.oninput = () => DRAFT.notes = notes.value;
   const cat = $('sCat');
@@ -5741,6 +6201,8 @@ function bindSheet(){
       if (!DRAFT._dateOn){ DRAFT._dateOn = true; }  // braucht Datum als Anker — aber Kalender NICHT aufdrängen (heute wird automatisch genommen)
     } else {
       DRAFT.repeat = k;
+      // Wiederholung braucht ein Datum als Anker — sonst passiert beim Abhaken nichts
+      if (k !== 'none' && !DRAFT._dateOn){ DRAFT._dateOn = true; }
     }
     renderSheet();
   });
@@ -5875,9 +6337,24 @@ function attachAuthListener(){
   if (!sb || authListenerAttached) return;
   authListenerAttached = true;
   sb.auth.onAuthStateChange((event, session) => {
-    if (session && session.user){ onLoggedIn(session); }
-    else if (event === 'SIGNED_OUT'){ USER = null; }
+    // Entkoppelt ausführen: Supabase-Aufrufe direkt im Callback können sich gegenseitig blockieren
+    setTimeout(() => {
+      if (session && session.user) onLoggedIn(session);
+      else if (event === 'SIGNED_OUT') handleSignedOut();
+    }, 0);
   });
+}
+/* Sitzung serverseitig beendet (z. B. Passwort woanders geändert): zurück zum Login.
+   Ausstehende Änderungen bleiben gesichert und werden nach dem Anmelden hochgeladen. */
+function handleSignedOut(){
+  if (!USER) return;
+  cacheSaveNow();
+  USER = null; CLOUD_LOADED = false; _appShown = false;
+  document.querySelectorAll('.overlay').forEach(o => o.remove());
+  DRAFT = null; sheetEl = null;
+  $('app').classList.remove('shown');
+  $('login').style.display = 'flex';
+  showLoginMsg('Sitzung abgelaufen – bitte neu anmelden.', 'err');
 }
 
 async function boot(){
@@ -5906,62 +6383,34 @@ async function boot(){
 }
 
 
-/* ═══════════════ PWA: Service Worker (eingebettet) ═══════════════
-   Macht DoNow installierbar. Cached die App-Shell fürs Offline-Öffnen.
-   Läuft nur über http(s); bei file:// wird es übersprungen. */
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  const swCode = `
-    const CACHE = 'donow-v2';
-    self.addEventListener('install', e => { self.skipWaiting(); });
-    self.addEventListener('activate', e => {
-      // Alte Caches aufräumen, damit keine veraltete App-Shell hängen bleibt
-      e.waitUntil(
-        caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
-          .then(() => self.clients.claim())
-      );
-    });
-    self.addEventListener('fetch', e => {
-      const url = e.request.url;
-      // Supabase-/API-Anfragen NIE anfassen (immer live)
-      if (url.includes('supabase.co') || url.includes('supabase.in') || e.request.method !== 'GET') return;
-      // NETWORK-FIRST: immer zuerst die frische Version holen (damit Updates sofort ankommen),
-      // nur bei Offline auf den Cache zurückfallen. Das war vorher cache-first → Updates blieben hängen.
-      e.respondWith(
-        fetch(e.request).then(resp => {
-          try { if (resp && resp.status === 200 && url.startsWith('http')) {
-            const clone = resp.clone();
-            caches.open(CACHE).then(cache => cache.put(e.request, clone));
-          }} catch(_){}
-          return resp;
-        }).catch(() => caches.open(CACHE).then(cache => cache.match(e.request)))
-      );
-    });
-  `;
-  const blob = new Blob([swCode], { type: 'application/javascript' });
-  const swUrl = URL.createObjectURL(blob);
+/* ═══════════════ PWA: Service Worker ═══════════════
+   Liegt als eigene Datei sw.js NEBEN der index.html. Service Worker dürfen nicht
+   eingebettet sein — die frühere Blob-Variante hat der Browser immer abgelehnt.
+   Fehlt sw.js, läuft DoNow normal weiter, nur ohne Offline-Start. */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register(swUrl).then(reg => {
-      // Bei Updates den neuen SW sofort übernehmen lassen
-      reg.addEventListener('updatefound', () => {
-        const nw = reg.installing;
-        if (nw) nw.addEventListener('statechange', () => {
-          if (nw.state === 'activated') {/* neue Version aktiv */}
-        });
-      });
-    }).catch(() => {});
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
   });
 }
 
-/* App-Zustand sichern, bevor iOS/Android die PWA in den Hintergrund schickt.
-   Das ist der Schlüssel, damit man nach Rückkehr nicht auf der Übersicht landet. */
+/* App-Zustand sichern + Ausstehendes senden, bevor iOS die PWA in den Hintergrund schickt.
+   Beim Zurückkehren: Änderungen vom anderen Gerät still nachladen. */
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden' && typeof saveUIState === 'function' && USER){
+  if (!USER) return;
+  if (document.visibilityState === 'hidden'){
     saveUIState();
+    cacheSaveNow();
+    flushOutbox();
+  } else {
+    flushOutbox();
+    if (Date.now() - LAST_SYNC > 30000) syncFromCloud();
+    else if (dayKeyNow() !== _renderedDay && !isBusy()) render();
   }
 });
-window.addEventListener('pagehide', () => {
-  if (typeof saveUIState === 'function' && USER) saveUIState();
-});
+window.addEventListener('pagehide', () => { if (USER){ saveUIState(); cacheSaveNow(); } });
+window.addEventListener('online', () => { if (USER){ flushOutbox(); syncFromCloud(); } });
+window.addEventListener('offline', () => updateSyncBadge());
+window.addEventListener('focus', () => { if (USER && Date.now() - LAST_SYNC > 60000) syncFromCloud(); });
 // Scrollposition laufend (gedrosselt) mitschreiben, damit sie beim Verdrängen aktuell ist
 let _scrollSaveTimer = null;
 window.addEventListener('scroll', () => {
@@ -5972,16 +6421,17 @@ window.addEventListener('scroll', () => {
 
 document.addEventListener('DOMContentLoaded', boot);
 
-/* Erinnerungs-Banner aktuell halten: prüft minütlich, ob neue Erinnerungen
-   fällig wurden. Rendert nur neu, wenn man auf der Heute-Ansicht ist, kein
-   Sheet offen ist und sich die Anzahl fälliger Erinnerungen geändert hat. */
+/* Minütlicher Takt: Erinnerungs-Banner aktuell halten, Tageswechsel um Mitternacht
+   übernehmen und alle 5 Minuten still mit der Cloud abgleichen (z. B. das Surface,
+   das dauerhaft offen ist). Zeichnet nie neu, während du tippst oder ein Sheet offen ist. */
 let _lastRemCount = -1;
 setInterval(() => {
-  if (!USER) return;
+  if (!USER || document.visibilityState !== 'visible') return;
+  if (Date.now() - LAST_SYNC > 5*60000){ syncFromCloud(); return; }
+  if (isBusy()) return;
+  if (dayKeyNow() !== _renderedDay){ render(); return; }
   if (VIEW !== 'overview' || OV_MODE !== 'today') return;
-  if (DRAFT) return;
-  const active = TASKS.filter(t => !t.deletedAt);
-  const n = dueReminders(active).length;
+  const n = dueReminders(TASKS.filter(t => !t.deletedAt)).length;
   if (n !== _lastRemCount){ _lastRemCount = n; render(); }
 }, 60000);
 
