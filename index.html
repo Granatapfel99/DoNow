@@ -7641,6 +7641,8 @@ function bindSheet(){
    3) Apple Erinnerungen: Übergabe per Kurzbefehl — iOS übernimmt dann Benachrichtigung, Siri & Watch.
    4) Kalender: .ics-Datei mit Alarm für einzelne oder alle Termine.
    ═══════════════════════════════════════════════════════════════════════ */
+// Adresse (Slug) der Push-Funktion in Supabase – steht in der Funktions-URL …/functions/v1/<slug>
+const PUSH_FN = 'rapid-processor';
 const NK = { allday:'donow.notif.allday', digest:'donow.notif.digest', state:'donow.push.state', endpoint:'donow.push.endpoint',
   fired:'donow.notif.fired', scName:'donow.shortcut.name', scSeen:'donow.shortcut.seen', hinted:'donow.notif.hinted', vapid:'donow.vapid.tmp' };
 function lsGet(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : v; } catch(e){ return d; } }
@@ -7724,7 +7726,7 @@ setInterval(checkLocalReminders, 20000);
 async function fetchPushKey(){
   if (!sb || !sb.functions) return null;
   try {
-    const { data, error } = await sb.functions.invoke('donow-push', { body:{ action:'config' } });
+    const { data, error } = await sb.functions.invoke(PUSH_FN, { body:{ action:'config' } });
     if (error || !data || !data.publicKey) return null;
     return data.publicKey;
   } catch(e){ return null; }
@@ -7787,7 +7789,7 @@ async function testPush(){
   const local = await notifyLocal('DoNow', 'So sehen deine Erinnerungen aus ✓', 'donow-test', { url: appUrl() });
   if (lsGet(NK.state, '') === 'push' && sb){
     try {
-      const { data, error } = await sb.functions.invoke('donow-push', { body:{ action:'test' } });
+      const { data, error } = await sb.functions.invoke(PUSH_FN, { body:{ action:'test' } });
       if (error) throw error;
       showToast(data && data.sent ? `Test-Push unterwegs (${data.sent} ${data.sent === 1 ? 'Gerät' : 'Geräte'})` : 'Kein Gerät beim Server registriert');
     } catch(e){ showToast('Server-Test fehlgeschlagen — Funktion deployt?'); }
@@ -7976,7 +7978,7 @@ function openPushSetupGuide(){
     <div class="guide-steps">
       <div class="guide-step"><span>Supabase → <b>SQL Editor</b> → Inhalt von <b>supabase/01_push_tabellen.sql</b> ausführen.</span></div>
       <div class="guide-step"><span>Hier unten <b>Schlüssel erzeugen</b> und den Text als Secret <b>VAPID_KEYS</b> speichern (Edge Functions → Secrets). Dazu <b>DONOW_CRON_SECRET</b> = beliebiges langes Passwort und <b>VAPID_SUBJECT</b> = mailto:deine@mail.de.</span></div>
-      <div class="guide-step"><span>Edge Function <b>donow-push</b> anlegen (Code aus <b>supabase/functions/donow-push/index.ts</b>) und <b>„Verify JWT“ ausschalten</b>.</span></div>
+      <div class="guide-step"><span>Edge Function anlegen (Code aus <b>supabase/functions/donow-push/index.ts</b>), „Verify JWT“ <b>ausschalten</b>. Ihre Adresse muss auf <b>/functions/v1/${PUSH_FN}</b> enden.</span></div>
       <div class="guide-step"><span><b>supabase/02_cron.sql</b> mit deiner Projekt-URL und dem Cron-Secret ausführen — ab jetzt prüft der Server jede Minute.</span></div>
       <div class="guide-step"><span>Auf dem iPhone: DoNow als Home-Bildschirm-App öffnen → Einstellungen → <b>Benachrichtigungen aktivieren</b> → Test senden.</span></div>
     </div>
