@@ -1543,6 +1543,108 @@ input,textarea,button,select{font-family:var(--font);}
 @media(min-width:861px){ #root .page-head + .narrow{margin-top:-4px;} }
 .status-btn.on,.prio-seg button.on{background:var(--seg-on);color:var(--text);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.12);}
 [data-theme="light"] .status-btn.on,[data-theme="light"] .prio-seg button.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12),inset 0 0 0 1px var(--line);}
+
+/* ═══ iOS 26: Liquid-Glass-Tab-Leiste · weiche Bildschirmkanten · Kontextmenüs ═══
+   Wichtig: iOS färbt den Bereich hinter der Statusleiste (Dynamic Island) mit der Farbe
+   des obersten fixierten Elements bzw. des Seitenhintergrunds. Deshalb darf oben nichts
+   Andersfarbiges „unsichtbar“ herumliegen (opacity:0 zählt trotzdem mit → display:none). */
+:root{
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --bg-0:rgba(0,0,0,0); --bg-70:rgba(0,0,0,.7); --bg-92:rgba(0,0,0,.92);
+  --glass:rgba(30,30,33,.72); --glass-brd:rgba(255,255,255,.09); --glass-hi:rgba(255,255,255,.14);
+  --glass-sel:rgba(255,255,255,.13); --glass-shadow:0 10px 34px rgba(0,0,0,.5);
+  --menu-bg:rgba(40,40,43,.74);
+  --tab-h:62px; --tab-b:max(10px, calc(var(--sab) - 12px));
+}
+[data-theme="light"]{
+  --bg-0:rgba(242,242,247,0); --bg-70:rgba(242,242,247,.7); --bg-92:rgba(242,242,247,.92);
+  --glass:rgba(255,255,255,.74); --glass-brd:rgba(0,0,0,.06); --glass-hi:rgba(255,255,255,.95);
+  --glass-sel:rgba(0,0,0,.065); --glass-shadow:0 10px 30px rgba(0,0,0,.13);
+  --menu-bg:rgba(249,249,251,.8);
+}
+/* Toast: unsichtbar = wirklich weg (sonst färbt iOS die Statusleiste grau) */
+.toast{display:none;transition:none;}
+.toast.show,.toast.out{display:flex;}
+.toast.show{animation:toastIn .42s cubic-bezier(.16,1,.3,1) both;}
+.toast.out{animation:toastOut .2s ease-in both;pointer-events:none;}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-14px) scale(.96);}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1);}}
+@keyframes toastOut{from{opacity:1;transform:translateX(-50%) translateY(0) scale(1);}to{opacity:0;transform:translateX(-50%) translateY(-10px) scale(.97);}}
+.toast{top:calc(var(--sat) + 12px);}
+
+.edge{display:none;}
+@media(max-width:860px){
+  /* Oben: nahtlos in die Statusleiste, beim Scrollen weicher Übergang + kleiner Titel */
+  .edge{display:block;position:fixed;left:0;right:0;pointer-events:none;}
+  .edge-top{top:0;height:calc(var(--sat) + 66px);z-index:80;
+    background:linear-gradient(to bottom,var(--bg) 0,var(--bg) var(--sat),var(--bg-0) calc(var(--sat) + 14px),var(--bg-0) 100%);}
+  .edge-top .et-fade{position:absolute;inset:0;opacity:0;transition:opacity .28s ease;
+    background:linear-gradient(to bottom,var(--bg) 0,var(--bg) calc(var(--sat) + 26px),var(--bg-92) calc(var(--sat) + 36px),var(--bg-70) calc(var(--sat) + 48px),var(--bg-0) 100%);}
+  .edge-top .et-title{position:absolute;left:56px;right:56px;top:var(--sat);height:44px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;opacity:0;transform:translateY(6px);transition:opacity .22s ease,transform .3s cubic-bezier(.2,.9,.3,1);}
+  .edge-top .et-title span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .edge-top .et-t{font-size:17px;font-weight:600;letter-spacing:-.25px;color:var(--text);}
+  .edge-top .et-sub{font-size:12px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:1px;}
+  .edge-top.on .et-fade,.edge-top.on .et-title{opacity:1;transform:none;}
+  /* Unten: Inhalt läuft weich unter der schwebenden Leiste aus */
+  .edge-bottom{bottom:0;height:calc(var(--tab-b) + var(--tab-h) + 26px);z-index:88;
+    background:linear-gradient(to top,var(--bg-92) 0,var(--bg-70) calc(var(--tab-b) + 14px),var(--bg-0) 100%);}
+
+  .content{padding-bottom:calc(var(--tab-b) + var(--tab-h) + 34px);}
+
+  /* Schwebende Tab-Leiste aus „Glas“ */
+  .botnav{left:50%;right:auto;bottom:var(--tab-b);width:min(calc(100% - 24px),520px);height:var(--tab-h);transform:translateX(-50%);
+    padding:4px;gap:0;border-radius:999px;border:.5px solid var(--glass-brd);
+    background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);
+    box-shadow:var(--glass-shadow),inset 0 .5px 0 var(--glass-hi);
+    -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;}
+  .botnav button{position:relative;z-index:1;height:100%;justify-content:center;gap:2px;padding:0 2px;border-radius:999px;
+    color:var(--text);font-size:10px;font-weight:600;letter-spacing:-.05px;-webkit-tap-highlight-color:transparent;
+    transition:transform .25s cubic-bezier(.2,.9,.3,1),color .2s ease;}
+  .botnav button svg{width:24px;height:24px;}
+  .botnav button.active{color:var(--accent);}
+  .botnav button:active{transform:scale(.9);}
+  .botnav button.lp{transform:scale(1.08);}
+  .botnav .tab-pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 5);border-radius:999px;
+    background:var(--glass-sel);transform:translateX(calc(var(--i, 0) * 100%));pointer-events:none;
+    transition:transform .45s cubic-bezier(.34,1.32,.5,1),opacity .2s ease;}
+  .botnav .tab-pill.off{opacity:0;}
+
+  /* Pausen-/Trainings-Leiste: gleiches Glas, direkt über der Tab-Leiste */
+  html .float-bar,html[data-theme] .float-bar{bottom:calc(var(--tab-b) + var(--tab-h) + 10px);background:var(--glass);
+    -webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);
+    border:.5px solid var(--glass-brd);box-shadow:var(--glass-shadow),inset 0 .5px 0 var(--glass-hi);}
+}
+
+/* Kontextmenü (langer Druck auf einen Tab) */
+.ctx-back{position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.22);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  opacity:0;transition:opacity .2s ease;}
+[data-theme="light"] .ctx-back{background:rgba(0,0,0,.08);}
+.ctx-back.in{opacity:1;}
+body.ctx-open .botnav{z-index:97;}
+.ctx-menu{position:fixed;z-index:98;width:min(264px,calc(100vw - 20px));overflow-y:auto;overscroll-behavior:contain;padding:6px 0;
+  background:var(--menu-bg);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);
+  border:.5px solid var(--glass-brd);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.42),inset 0 .5px 0 var(--glass-hi);
+  opacity:0;transform:scale(.55);transition:transform .34s cubic-bezier(.25,1.3,.5,1),opacity .16s ease;
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
+.ctx-menu.in{opacity:1;transform:none;}
+.ctx-menu.out{opacity:0;transform:scale(.88);transition:transform .16s ease-in,opacity .14s ease-in;}
+.ctx-title{font-size:13px;color:var(--muted);padding:7px 16px 5px 40px;}
+.ctx-item{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 16px 0 12px;background:none;border:none;
+  color:var(--text);font:inherit;font-size:17px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.ctx-item:active,.ctx-item:hover{background:var(--fill-3);}
+.ctx-check{width:20px;flex-shrink:0;display:flex;justify-content:center;}
+.ctx-check svg{width:14px;height:14px;}
+.ctx-lbl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ctx-ic{flex-shrink:0;display:flex;opacity:.92;}
+.ctx-ic svg{width:21px;height:21px;}
+.ctx-sep{height:7px;margin:5px 0;background:var(--fill-3);}
+
+/* Einstellungen: antippbare Zeile */
+.notes-area-head.as-tab{padding-top:4px;}
+.notes-area-head.as-tab .notes-area-title{font-size:34px;letter-spacing:-.6px;}
+.set-tap{width:100%;background:none;border:none;color:var(--text);font:inherit;text-align:left;cursor:pointer;padding:12px 0;}
+.set-tap .sl-v{display:flex;align-items:center;gap:6px;}
+.set-tap .sl-v svg{width:15px;height:15px;opacity:.55;}
 </style>
 </head>
 <body>
@@ -1588,7 +1690,9 @@ input,textarea,button,select{font-family:var(--font);}
       <div class="content" id="root"></div>
     </main>
   </div>
-  <nav class="botnav" id="botNav"></nav>
+  <nav class="botnav" id="botNav" aria-label="Hauptnavigation"></nav>
+  <div class="edge edge-top" id="edgeTop" aria-hidden="true"><div class="et-fade"></div><div class="et-title" id="edgeTitle"></div></div>
+  <div class="edge edge-bottom" aria-hidden="true"></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -3689,10 +3793,18 @@ function showToast(msg, undo, actionLabel){
   el.innerHTML = (undo ? (actionLabel ? IC.checkCircle : IC.restore) : IC.check) +
     `<span>${esc(msg)}</span>` +
     (undo ? `<button class="toast-undo" id="toastUndoBtn">${esc(actionLabel || 'Rückgängig')}</button>` : '');
-  el.classList.add('show');
-  if (undo){ $('toastUndoBtn').onclick = () => { if (toastUndo) toastUndo(); toastUndo = null; el.classList.remove('show'); }; }
+  el.classList.remove('out'); el.classList.add('show');
+  if (undo){ $('toastUndoBtn').onclick = () => { if (toastUndo) toastUndo(); toastUndo = null; hideToast(); }; }
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.classList.remove('show'); toastUndo = null; }, 5000);
+  toastTimer = setTimeout(() => { hideToast(); toastUndo = null; }, 5000);
+}
+/* Ausblenden mit Animation — danach display:none, damit iOS die Statusleiste nicht einfärbt */
+function hideToast(){
+  const el = $('toast');
+  if (!el || !el.classList.contains('show')) return;
+  el.classList.remove('show'); el.classList.add('out');
+  clearTimeout(el._outT);
+  el._outT = setTimeout(() => el.classList.remove('out'), 220);
 }
 
 /* ═══════════════ RENDER ═══════════════ */
@@ -4193,8 +4305,9 @@ function renderBereiche(){
 }
 
 function renderAreaDetail(area){
-  let h = `<button class="fokus-back" data-areaback="1">${IC.chevLeft} Alle Bereiche</button>`;
-  h += `<div class="notes-area-head">
+  const asTab = (tab2Area() || {}).id === area.id;   // im zweiten Tab: Startseite ohne „Alle Bereiche“
+  let h = asTab ? '' : `<button class="fokus-back" data-areaback="1">${IC.chevLeft} Alle Bereiche</button>`;
+  h += `<div class="notes-area-head${asTab ? ' as-tab' : ''}">
     <div class="notes-area-head-l">
       <button class="area-icon-btn" style="--c:${areaColor(area)}" data-areaicon="${esc(area.id)}" aria-label="Icon ändern" title="Icon ändern">${IC[area.icon]||IC.note}</button>
       <div class="notes-area-title">${esc(area.name)}</div>
@@ -6081,6 +6194,7 @@ function renderSettings(){
       <div class="set-line" style="flex-direction:column;align-items:flex-start;gap:0"><span class="sl-t">Akzentfarbe</span>
         <div class="swatches">${TINTS.map(([k,l,c]) => `<button class="swatch ${tint===k?'on':''}" style="--sw:${c}" data-settint="${k}" aria-label="${l}" title="${l}"></button>`).join('')}</div>
       </div>
+      ${tab2RowHTML()}
     </div>
     ${renderNotifSettings()}
     <div class="sec-lbl">Konto</div>
@@ -6137,12 +6251,213 @@ function renderNav(){
   }
   const bot = $('botNav');
   if (bot){
-    bot.innerHTML = BOTNAV.map(id => {
+    // Zweiter Tab: Training oder ein frei gewählter Bereich — sieht immer aus wie alle anderen
+    const a2 = tab2Area();
+    const inA2 = !!(a2 && VIEW === 'bereiche' && AREA_OPEN === a2.id);
+    let act = -1;
+    const btns = BOTNAV.map((id, i) => {
+      if (id === 'training' && a2){
+        if (inA2) act = i;
+        return `<button data-tab="slot" data-tab2area="${esc(a2.id)}" class="${inA2?'active':''}">${IC[a2.icon]||IC.note}<span>${esc(a2.name)}</span></button>`;
+      }
       const n = NAV.find(x => x.id===id);
-      return `<button data-view="${n.id}" class="${VIEW===n.id?'active':''}">${IC[n.icon]}<span>${n.label}</span>${navBadge(n.id)}</button>`;
+      const on = VIEW === n.id && !(id === 'bereiche' && inA2);
+      if (on) act = i;
+      const tab = id === 'training' ? ' data-tab="slot"' : (id === 'bereiche' ? ' data-tab="areas"' : '');
+      return `<button data-view="${n.id}"${tab} class="${on?'active':''}">${IC[n.icon]}<span>${n.label}</span>${navBadge(n.id)}</button>`;
     }).join('');
+    // Die Glas-Pille gleitet vom alten zum neuen Tab
+    const from = _pillIdx < 0 ? act : _pillIdx;
+    bot.innerHTML = `<span class="tab-pill${act < 0 ? ' off' : ''}" style="--i:${Math.max(0, from)}"></span>` + btns;
+    if (act >= 0 && from !== act){ const pill = bot.firstElementChild; void pill.offsetWidth; pill.style.setProperty('--i', act); }
+    if (act >= 0) _pillIdx = act;
+    initTabLongPress();
   }
 }
+let _pillIdx = -1;
+
+/* ── Zweiter Tab: frei belegbar (Training oder ein Bereich) ── */
+const TAB2_KEY = 'donow.tab2';
+function tab2Area(){
+  const id = lsGet(TAB2_KEY, '');
+  if (!id || id === 'training' || id === SPORT_AREA_ID) return null;
+  return areaById(id) || null;
+}
+function tab2Options(){
+  const rest = AREAS.filter(a => a.id !== SPORT_AREA_ID).sort((a, b) => a.name.localeCompare(b.name));
+  return [{ id:'training', name:'Training', icon:'dumbbell', color:'#30D158' }]
+    .concat(rest.map(a => ({ id:a.id, name:a.name, icon:a.icon, color:areaColor(a) })));
+}
+function setTab2(id){
+  const old = tab2Area();
+  const wasInSlot = old ? (VIEW === 'bereiche' && AREA_OPEN === old.id) : VIEW === 'training';
+  lsSet(TAB2_KEY, (!id || id === SPORT_AREA_ID) ? 'training' : id);
+  const a = tab2Area();
+  // Steht man gerade in diesem Tab, wechselt die Ansicht direkt mit
+  if (wasInSlot){
+    if (a){ openAreaDirect(a.id); return; }
+    VIEW = 'training'; window.scrollTo(0, 0);
+  }
+  render();
+}
+function openAreaDirect(id){
+  const a = areaById(id); if (!a) return;
+  VIEW = 'bereiche'; AREA_OPEN = id; AREA_FILTER = null;
+  AREA_TAB = a.hasTools ? 'tools' : 'notes';
+  NOTE_OPEN = null; DOC_FOLDER = null; SPORT_DAY = null; SPORT_TAB = 'training';
+  if (SP.view !== 'session') SP.view = 'home';
+  render(); window.scrollTo(0, 0);
+}
+function tab2RowHTML(){
+  const a = tab2Area();
+  return `<button class="set-line set-tap" id="tab2Btn"><div class="sl-l"><span class="set-ic" style="--c:var(--accent)">${IC.layers || IC.grid}</span><div><div class="sl-t">Zweiter Tab</div><div class="sl-s">Training oder ein Bereich</div></div></div><span class="sl-v">${esc(a ? a.name : 'Training')}${IC.chevRight}</span></button>`;
+}
+function openTab2Sheet(){
+  const a = tab2Area(), cur = a ? a.id : 'training';
+  const body = `<p class="muted-p">Der Platz neben „To-Dos“ gehört dir. Er sieht immer genauso aus wie die anderen Tabs.</p>
+    <div class="list-card">${tab2Options().map(o => `<button class="li" data-t2="${esc(o.id)}"><span class="li-ic" style="--c:${o.color}">${IC[o.icon] || IC.note}</span><span class="li-b"><div class="li-t">${esc(o.name)}</div></span><span class="li-go" style="color:var(--accent)">${o.id === cur ? IC.check : ''}</span></button>`).join('')}</div>
+    <p class="muted-p">Tipp: Halte den Tab unten gedrückt, um ihn direkt umzustellen. Und „Bereiche“ gedrückt halten öffnet jeden Bereich mit einem Griff.</p>`;
+  const sh = makeSheet('Zweiter Tab', body);
+  sh.qa('[data-t2]').forEach(b => b.onclick = () => { sh.close(); setTab2(b.dataset.t2); });
+}
+
+/* ── Langer Druck auf einen Tab → Kontextmenü (wie auf dem Home-Bildschirm) ── */
+let _lpT = null, _lpSwallow = false;
+function initTabLongPress(){
+  const bot = $('botNav'); if (!bot || bot._lpInit) return; bot._lpInit = true;
+  let sx = 0, sy = 0;
+  const cancel = () => { if (_lpT){ clearTimeout(_lpT); _lpT = null; } };
+  bot.addEventListener('touchstart', e => {
+    cancel();
+    const b = e.target.closest('button[data-tab]');
+    if (!b || e.touches.length !== 1) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    _lpT = setTimeout(() => { _lpT = null; _lpSwallow = true; haptic(); openTabMenu(b); }, 420);
+  }, { passive:true });
+  bot.addEventListener('touchmove', e => {
+    if (_lpT && (Math.abs(e.touches[0].clientX - sx) > 10 || Math.abs(e.touches[0].clientY - sy) > 10)) cancel();
+  }, { passive:true });
+  bot.addEventListener('touchend', () => { cancel(); if (_lpSwallow) setTimeout(() => { _lpSwallow = false; }, 450); });
+  bot.addEventListener('touchcancel', () => { cancel(); _lpSwallow = false; });
+  bot.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    const b = e.target.closest('button[data-tab]');
+    if (b && !_ctx) openTabMenu(b);
+  });
+  // Das „Loslassen“ nach dem langen Druck ist kein Tipp — und solange ein Menü offen ist, schließt ein Tipp nur das Menü
+  bot.addEventListener('click', e => {
+    if (_lpSwallow){ _lpSwallow = false; e.stopPropagation(); e.preventDefault(); return; }
+    if (_ctx){ e.stopPropagation(); e.preventDefault(); closeCtxMenu(); }
+  }, true);
+}
+function openTabMenu(btn){
+  if (btn.dataset.tab === 'areas'){
+    const list = AREAS.slice().sort((a, b) => a.id === SPORT_AREA_ID ? -1 : b.id === SPORT_AREA_ID ? 1 : a.name.localeCompare(b.name));
+    const items = list.map(a => ({ label:a.name, icon:IC[a.icon] || IC.note, on: VIEW === 'bereiche' && AREA_OPEN === a.id, fn: () => openAreaDirect(a.id) }));
+    items.push({ sep:true }, { label:'Alle Bereiche', icon:IC.bullseye, on: VIEW === 'bereiche' && !AREA_OPEN,
+      fn: () => { VIEW = 'bereiche'; AREA_OPEN = null; NOTE_OPEN = null; DOC_FOLDER = null; AREA_FILTER = null; render(); window.scrollTo(0, 0); } });
+    openCtxMenu(btn, { title:'Bereich öffnen', items });
+  } else if (btn.dataset.tab === 'slot'){
+    const a = tab2Area(), cur = a ? a.id : 'training';
+    const items = tab2Options().map(o => ({ label:o.name, icon:IC[o.icon] || IC.note, on: o.id === cur, fn: () => setTab2(o.id) }));
+    openCtxMenu(btn, { title:'Dieser Tab zeigt', items });
+  }
+}
+let _ctx = null;
+function openCtxMenu(anchor, opts){
+  closeCtxMenu(true);
+  const items = opts.items || [];
+  const back = document.createElement('div'); back.className = 'ctx-back';
+  const m = document.createElement('div'); m.className = 'ctx-menu'; m.setAttribute('role', 'menu');
+  m.innerHTML = (opts.title ? `<div class="ctx-title">${esc(opts.title)}</div>` : '') + items.map((it, i) => it.sep ? '<div class="ctx-sep"></div>' :
+    `<button class="ctx-item" data-ci="${i}" role="menuitemradio" aria-checked="${it.on ? 'true' : 'false'}"><span class="ctx-check">${it.on ? IC.check : ''}</span><span class="ctx-lbl">${esc(it.label)}</span><span class="ctx-ic">${it.icon || ''}</span></button>`).join('');
+  document.body.append(back, m);
+  // Über dem gedrückten Tab, seitlich im Bildschirm gehalten
+  const r = anchor.getBoundingClientRect(), W = window.innerWidth, mw = m.offsetWidth;
+  const cx = r.left + r.width / 2;
+  const left = Math.max(10, Math.min(W - mw - 10, cx - mw / 2));
+  m.style.left = left + 'px';
+  m.style.bottom = (window.innerHeight - r.top + 12) + 'px';
+  m.style.maxHeight = Math.max(160, r.top - 12 - 70) + 'px';
+  m.style.transformOrigin = `${Math.round(cx - left)}px 100%`;
+  anchor.classList.add('lp');
+  document.body.classList.add('ctx-open');
+  void m.offsetWidth;
+  back.classList.add('in'); m.classList.add('in');
+  back.onclick = () => closeCtxMenu();
+  m.querySelectorAll('[data-ci]').forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const it = items[+b.dataset.ci];
+    closeCtxMenu();
+    if (it && it.fn) it.fn();
+  });
+  const onKey = e => { if (e.key === 'Escape') closeCtxMenu(); };
+  document.addEventListener('keydown', onKey);
+  _ctx = { back, m, anchor, onKey };
+}
+function closeCtxMenu(instant){
+  if (!_ctx) return;
+  const { back, m, anchor, onKey } = _ctx; _ctx = null;
+  document.removeEventListener('keydown', onKey);
+  document.body.classList.remove('ctx-open');
+  if (anchor) anchor.classList.remove('lp');
+  if (instant){ back.remove(); m.remove(); return; }
+  back.classList.remove('in'); m.classList.remove('in'); m.classList.add('out');
+  setTimeout(() => { back.remove(); m.remove(); }, 200);
+}
+/* Kurzes Antippen-Gefühl (iPhone: über einen versteckten Schalter, sonst Vibration) */
+let _hapticEl = null;
+function haptic(){
+  try {
+    if (!isIOS()){ if (navigator.vibrate) navigator.vibrate(8); return; }
+    if (!_hapticEl){
+      const l = document.createElement('label'); l.setAttribute('aria-hidden', 'true'); l.style.display = 'none';
+      const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1;
+      l.appendChild(i); document.body.appendChild(l); _hapticEl = l;
+    }
+    _hapticEl.click();
+  } catch(e){}
+}
+
+/* ── Oberer Rand: kleiner Titel, sobald der große Titel weggescrollt ist (wie in iOS) ── */
+let _edgeTh = 48, _edgeOn = false, _edgeRaf = 0;
+function edgeHead(){
+  if (VIEW === 'training' && SP.view === 'session' && SPORT_TAB === 'training'){
+    const ss = sessionById(SP.sessionId);
+    if (ss) return { t: ss.title || 'Training', since: ss.end ? 0 : ss.start, anchor: '.ss-title' };
+  }
+  if (VIEW === 'bereiche' && AREA_OPEN){
+    const a = areaById(AREA_OPEN);
+    if (NOTE_OPEN){ const n = NOTES.find(x => x.id === NOTE_OPEN); return { t: (n && n.title) || (a ? a.name : 'Notiz'), anchor: '.note-title-in' }; }
+    if (a) return { t: a.name, anchor: '.notes-area-title' };
+  }
+  const h1 = document.querySelector('#root .page-head h1');
+  const n = NAV.find(x => x.id === VIEW);
+  return { t: h1 ? h1.textContent : (n ? n.label : ''), anchor: '.page-head h1' };
+}
+function syncEdge(){
+  const el = $('edgeTop'), tt = $('edgeTitle');
+  if (!el || !tt) return;
+  const h = edgeHead();
+  const key = h.t + '|' + (h.since || '');
+  if (tt.dataset.k !== key){
+    tt.dataset.k = key;
+    tt.innerHTML = `<span class="et-t">${esc(h.t)}</span>` + (h.since ? `<span class="et-sub" data-since="${h.since}">${fmtDur(Date.now() - h.since)}</span>` : '');
+  }
+  const a = h.anchor ? document.querySelector('#root ' + h.anchor) : null;
+  _edgeTh = a ? Math.max(16, a.getBoundingClientRect().bottom + window.scrollY - 6) : 48;
+  updateEdge();
+}
+function updateEdge(){
+  const on = window.scrollY > _edgeTh;
+  if (on === _edgeOn) return;
+  _edgeOn = on;
+  const el = $('edgeTop'); if (el) el.classList.toggle('on', on);
+}
+window.addEventListener('scroll', () => {
+  if (_edgeRaf) return;
+  _edgeRaf = requestAnimationFrame(() => { _edgeRaf = 0; updateEdge(); });
+}, { passive:true });
 
 // Seitenkopf — überall gleich aufgebaut, damit nichts springt.
 function pageHead(title, sub){
@@ -6360,7 +6675,9 @@ function render(){
     h += `<div class="narrow">${renderSport()}</div>`;
   }
   else if (VIEW === 'bereiche'){
-    h += pageHead('Bereiche', 'Deine Lebensthemen — Notizen, Dokumente und Tools an einem Ort.');
+    const slotArea = tab2Area();
+    if (!(slotArea && AREA_OPEN === slotArea.id))   // Bereich im zweiten Tab: eigener großer Titel statt „Bereiche“
+      h += pageHead('Bereiche', 'Deine Lebensthemen — Notizen, Dokumente und Tools an einem Ort.');
     h += renderBereiche();
   }
   else if (VIEW === 'links'){
@@ -6383,6 +6700,7 @@ function render(){
   if (VIEW === 'settings') updateSyncBadge();
   saveUIState();
   updateFloatBar();
+  syncEdge();
 }
 
 function bindRoot(){
@@ -6397,6 +6715,7 @@ function bindRoot(){
     if (v === 'training' && !['training','uebungen','gewicht','essen'].includes(SPORT_TAB)) SPORT_TAB = 'training';
     AREA_FILTER = null; VIEW = v; render(); window.scrollTo(0,0);
   });
+  document.querySelectorAll('[data-tab2area]').forEach(b => b.onclick = () => openAreaDirect(b.dataset.tab2area));
   // Übersicht-Filter (Heute/Alle/Matrix/Bereiche)
   document.querySelectorAll('[data-ov]').forEach(b => b.onclick = () => { AREA_FILTER = null; OV_MODE = b.dataset.ov; render(); });
 
@@ -6803,6 +7122,7 @@ function bindRoot(){
   if (cpw) cpw.onclick = openPasswordSheet;
   document.querySelectorAll('[data-settheme]').forEach(b => b.onclick = () => { setTheme(b.dataset.settheme); render(); });
   document.querySelectorAll('[data-settint]').forEach(b => b.onclick = () => { setTint(b.dataset.settint); render(); });
+  const t2b = $('tab2Btn'); if (t2b) t2b.onclick = openTab2Sheet;
   bindNotifSettings();
   const upd = $('updateBtn');
   if (upd) upd.onclick = async () => {
