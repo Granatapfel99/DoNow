@@ -2878,6 +2878,17 @@ function afterCloudLoad(legacyNoteAreas){
   if (WORKOUT) WORKOUT = migrateWorkout(WORKOUT);
   else { WORKOUT = defaultWorkoutPlan(); pushUpsert(WORKOUT, false); }
   closeStaleSessions();
+  backfillRemindAt();
+}
+/* Aufgaben mit Glocke, die VOR diesem Update angelegt wurden, haben noch keinen Erinnerungszeitpunkt
+   in der Cloud — ohne den findet sie der Push-Server nicht. Einmalig nachtragen (bzw. veraltete entfernen).
+   Bewusst nur „fehlt“/„überflüssig“ — nie überschreiben, damit sich Geräte mit verschiedenen
+   Einstellungen nicht gegenseitig hin- und herschreiben. */
+function backfillRemindAt(){
+  TASKS.forEach(t => {
+    const want = computeRemindAt(t);
+    if ((want && !t.remindAt) || (!want && t.remindAt)) pushUpsert(t, false);
+  });
 }
 /* Trainings, die länger als 8 Std. „laufen“ (App gekillt, Beenden vergessen), sauber abschließen. */
 function closeStaleSessions(){
