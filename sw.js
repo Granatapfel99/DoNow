@@ -1,11 +1,11 @@
 /* DoNow Service Worker — liegt NEBEN der index.html im Repo.
    • App-Seite: immer frisch aus dem Netz (Updates kommen sofort an);
      bei Funkloch/langsamem Netz nach 3,5 s die gespeicherte Version → Offline-Start.
-   • Supabase-Client + Schriften: sofort aus dem Speicher, im Hintergrund aktualisiert.
+   • Supabase-Client: sofort aus dem Speicher, im Hintergrund aktualisiert.
    • Daten (Supabase) werden nie angefasst — die synchronisiert die App selbst.
-   • Push-Empfang ist vorbereitet (für echte Erinnerungen bei geschlossener App). */
-const SHELL = 'donow-shell-v3';
-const ASSETS = 'donow-assets-v3';
+   • Push: zeigt Erinnerungen auch bei geschlossener App; Tipp öffnet direkt die Aufgabe. */
+const SHELL = 'donow-shell-v4';
+const ASSETS = 'donow-assets-v4';
 const NET_TIMEOUT = 3500;
 
 self.addEventListener('install', e => {
@@ -61,7 +61,7 @@ async function networkFirst(e, req, key) {
   if (late) return late;
   return new Response(
     '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<body style="background:#100f0d;color:#f1ede2;font-family:sans-serif;display:grid;place-items:center;height:100vh;margin:0">' +
+    '<body style="background:#000;color:#fff;font-family:-apple-system,system-ui,sans-serif;display:grid;place-items:center;height:100vh;margin:0">' +
     '<p>Kein Netz — DoNow wurde auf diesem Gerät noch nie geladen.</p></body>',
     { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } }
   );
@@ -79,25 +79,44 @@ async function staleWhileRevalidate(e, req) {
   return resp || Response.error();
 }
 
-/* ── Push (vorbereitet): zeigt eine Benachrichtigung, Tipp öffnet DoNow ── */
+/* ── Push: Erinnerung anzeigen ──
+   Payload vom Server (Edge Function „donow-push“): { title, body, tag, taskId, url } */
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : '' }; }
+  const url = d.url || (self.registration.scope + (d.taskId ? '#task=' + encodeURIComponent(d.taskId) : ''));
   e.waitUntil(self.registration.showNotification(d.title || 'DoNow', {
     body: d.body || '',
     tag: d.tag || undefined,
-    data: { url: d.url || self.registration.scope }
+    renotify: !!d.tag,
+    timestamp: d.ts || Date.now(),
+    data: { url, taskId: d.taskId || null }
   }));
 });
 
+/* Tipp auf die Benachrichtigung: offene DoNow-App nach vorne holen und die Aufgabe öffnen —
+   sonst DoNow mit #task=… starten (die App öffnet die Aufgabe dann selbst). */
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const target = new URL((e.notification.data && e.notification.data.url) || self.registration.scope, self.registration.scope).href;
+  const data = e.notification.data || {};
+  const target = new URL(data.url || self.registration.scope, self.registration.scope).href;
   e.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const w of wins) {
-      if (w.url.startsWith(self.registration.scope) && 'focus' in w) return w.focus();
+      if (w.url.startsWith(self.registration.scope) && 'focus' in w) {
+        await w.focus();
+        if (data.taskId) w.postMessage({ type: 'open-task', taskId: data.taskId });
+        return;
+      }
     }
     return self.clients.openWindow(target);
   })());
+});
+
+/* Abo wurde vom Browser erneuert → mit demselben Server-Schlüssel neu abonnieren.
+   Die App speichert das neue Abo beim nächsten Öffnen automatisch in Supabase. */
+self.addEventListener('pushsubscriptionchange', e => {
+  const old = e.oldSubscription;
+  if (!old || !old.options || !old.options.applicationServerKey) return;
+  e.waitUntil(self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: old.options.applicationServerKey }).catch(() => {}));
 });
