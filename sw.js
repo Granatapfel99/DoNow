@@ -4,8 +4,8 @@
    • Supabase-Client: sofort aus dem Speicher, im Hintergrund aktualisiert.
    • Daten (Supabase) werden nie angefasst — die synchronisiert die App selbst.
    • Push: zeigt Erinnerungen auch bei geschlossener App; Tipp öffnet direkt die Aufgabe. */
-const SHELL = 'donow-shell-v4';
-const ASSETS = 'donow-assets-v4';
+const SHELL = 'donow-shell-v6';
+const ASSETS = 'donow-assets-v6';
 const NET_TIMEOUT = 3500;
 
 self.addEventListener('install', e => {
@@ -80,17 +80,18 @@ async function staleWhileRevalidate(e, req) {
 }
 
 /* ── Push: Erinnerung anzeigen ──
-   Payload vom Server (Edge Function „donow-push“): { title, body, tag, taskId, url } */
+   Payload vom Server (Edge Function „donow-push“): { title, body, tag, taskId, view, url }
+   view: 'training' (Pause vorbei) · 'checkin' (Tagesform-Check) → öffnet direkt die passende Ansicht */
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : '' }; }
-  const url = d.url || (self.registration.scope + (d.taskId ? '#task=' + encodeURIComponent(d.taskId) : ''));
+  const url = d.url || (self.registration.scope + (d.taskId ? '#task=' + encodeURIComponent(d.taskId) : d.view ? '#view=' + encodeURIComponent(d.view) : ''));
   e.waitUntil(self.registration.showNotification(d.title || 'DoNow', {
     body: d.body || '',
     tag: d.tag || undefined,
     renotify: !!d.tag,
     timestamp: d.ts || Date.now(),
-    data: { url, taskId: d.taskId || null }
+    data: { url, taskId: d.taskId || null, view: d.view || null }
   }));
 });
 
@@ -106,6 +107,7 @@ self.addEventListener('notificationclick', e => {
       if (w.url.startsWith(self.registration.scope) && 'focus' in w) {
         await w.focus();
         if (data.taskId) w.postMessage({ type: 'open-task', taskId: data.taskId });
+        else if (data.view) w.postMessage({ type: 'open-view', view: data.view });
         return;
       }
     }
