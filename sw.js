@@ -4,8 +4,8 @@
    • Supabase-Client: sofort aus dem Speicher, im Hintergrund aktualisiert.
    • Daten (Supabase) werden nie angefasst — die synchronisiert die App selbst.
    • Push: zeigt Erinnerungen auch bei geschlossener App; Tipp öffnet direkt die Aufgabe. */
-const SHELL = 'donow-shell-v6';
-const ASSETS = 'donow-assets-v6';
+const SHELL = 'donow-shell-v7';
+const ASSETS = 'donow-assets-v7';
 const NET_TIMEOUT = 3500;
 
 self.addEventListener('install', e => {
